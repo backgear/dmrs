@@ -1,0 +1,46 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "dmrs"
+version = "0.1.0"
+description = "Reconstruct partly covered or corrupt ECC200 Data Matrix barcodes"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["numpy>=2"]
+
+[project.optional-dependencies]
+image = ["opencv-python-headless>=4.10"]
+test = ["pytest>=8.3", "pytest-benchmark>=5.1", "pytest-slowtrace>=0.2", "zxing-cpp>=2.3"]
+docs = ["sphinx>=8", "myst-parser>=4", "sphinx-autobuild>=2024.10"]
+
+[tool.maturin]
+manifest-path = "rust/Cargo.toml"
+python-source = "src"
+module-name = "dmrs._native"
+exclude = ["**/__pycache__/**", "**/*.pyc", "**/.pytest_cache/**", "logs/**", "**/*.log", "old-docs-*/**"]
+include = [{ path = "tests/**/*", format = "sdist" }, { path = "docs/**/*", format = "sdist" }, { path = "tools/**/*", format = "sdist" }, { path = "benchmarks/**/*", format = "sdist" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --benchmark-disable --slowtrace-app-packages=dmrs"
+markers = ["benchmark: opt-in timing workloads (run on z0)"]
+
+[tool.cibuildwheel]
+build = "cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux_* *-win32"
+test-extras = ["test", "image"]
+test-command = "python -c \"import dmrs._native\" && python -m pytest {project}/tests -m 'not benchmark'"
+
+[tool.cibuildwheel.linux]
+before-all = "curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal"
+environment = { PATH = "$HOME/.cargo/bin:$PATH" }
+
+[tool.cibuildwheel.macos]
+before-all = "rustup show"
+
+[tool.cibuildwheel.windows]
+before-all = "rustup show"

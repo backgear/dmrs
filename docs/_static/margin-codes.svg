@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="sans-serif">
+<rect width="720" height="340" fill="white"/>
+<text x="20" y="22" font-size="18" font-weight="bold">One view (50% cover, 2 wrong): the list at each margin, by code</text>
+<text x="20" y="54" font-size="15" font-weight="bold">plain (any bytes)</text>
+<rect x="20" y="66" width="2.7" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="74" width="16.4" height="6.5" fill="#2a9d4b"/>
+<rect x="20" y="82" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="90" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="98" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="106" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="114" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="122" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="130" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="138" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="146" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="154" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="162" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="170" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="178" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="186" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="194" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="202" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="210" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="218" width="44.6" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="226" width="61.1" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="234" width="61.1" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="242" width="61.1" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="250" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="258" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="20" y="266" width="72.9" height="6.5" fill="#9aa5b1"/>
+<line x1="55.7" x2="55.7" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="55.7" y="286" font-size="12" text-anchor="middle">2</text>
+<line x1="109.3" x2="109.3" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="109.3" y="286" font-size="12" text-anchor="middle">5</text>
+<line x1="198.6" x2="198.6" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="198.6" y="286" font-size="12" text-anchor="middle">10</text>
+<line x1="270.0" x2="270.0" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="270.0" y="286" font-size="12" text-anchor="middle">14</text>
+<text x="20" y="304" font-size="13">listed: 10 at 2, 82 at 5, 1000 at 10, 1000 at 14</text>
+<text x="20" y="318" font-size="12" fill="#555">top 26 shown, green = truth</text>
+<text x="370" y="54" font-size="15" font-weight="bold">digit pairs known</text>
+<rect x="370" y="66" width="2.7" height="6.5" fill="#2a9d4b"/>
+<rect x="370" y="74" width="11.8" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="82" width="28.2" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="90" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="98" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="106" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="114" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="122" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="130" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="138" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="146" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="154" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="162" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="170" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="178" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="186" width="72.9" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="194" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="202" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="210" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="218" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="226" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="234" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="242" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="250" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="258" width="89.3" height="6.5" fill="#9aa5b1"/>
+<rect x="370" y="266" width="89.3" height="6.5" fill="#9aa5b1"/>
+<line x1="405.7" x2="405.7" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="405.7" y="286" font-size="12" text-anchor="middle">2</text>
+<line x1="459.3" x2="459.3" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="459.3" y="286" font-size="12" text-anchor="middle">5</text>
+<line x1="548.6" x2="548.6" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="548.6" y="286" font-size="12" text-anchor="middle">10</text>
+<line x1="620.0" x2="620.0" y1="62" y2="274" stroke="#d62728" stroke-dasharray="3 2"/>
+<text x="620.0" y="286" font-size="12" text-anchor="middle">14</text>
+<text x="370" y="304" font-size="13">listed: 3 at 2, 32 at 5, 564 at 10, 1000 at 14</text>
+<text x="370" y="318" font-size="12" fill="#555">top 26 shown, green = truth</text>
+</svg>

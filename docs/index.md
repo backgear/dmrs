@@ -23,7 +23,7 @@ does four jobs, in this order:
    The result includes every answer the search finds close enough to the best,
    with the gaps measured in [nats](nats.md). It does not choose between answers
    the image cannot tell apart.
-4. **Use what else you know.** Check an expected text with [`verify`](decode.md), or tell the
+4. **Use what else you know.** Check an expected text with [`verify`](verify.md), or tell the
    decoder about a known format or list of labels with [boosts](boosts.md).
    That extra information can separate answers that look equally good in the photo.
 
@@ -52,12 +52,11 @@ round number, not a calibrated bar. `verify` turns it into one of "yes", "no" an
 
 ```{toctree}
 :maxdepth: 2
+:titlesonly:
 :hidden:
 
-searching
-decode
-occlusion
-nats
-boosts
+how-it-works
+user-docs
+future-work
 benchmarks
 ```

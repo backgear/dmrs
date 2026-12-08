@@ -57,6 +57,45 @@ def test_soft_match_page_examples(monkeypatch):
     assert namespace["text"] == "9006"
 
 
+def test_nats_figure_candidates_come_from_half_visible_evidence():
+    import runpy
+
+    import numpy as np
+
+    tools = runpy.run_path(str(ROOT / "tools" / "make_nats_figures.py"))
+    truth, weights, matches, examined = tools["example"]()
+    assert (weights[1:9, 5:9] == 0).all()
+    assert np.count_nonzero(weights[1:9, 1:9]) == 32
+    assert len(matches) == 26 and not matches.capped
+    assert examined > 0
+    assert [tools["SP"].text_of(list(c.codeword[:3])) for c in matches[:4]] == [
+        "9006", None, "747007", "{0638",
+    ]
+    for candidate in matches[:4]:
+        symbol = tools["grid"](candidate.codeword)
+        differences = np.count_nonzero((symbol != truth) & (weights != 0))
+        assert candidate.regret / 2 == 3 * differences
+
+
+def test_nats_minimal_observations_leave_more_ambiguity():
+    import runpy
+
+    import numpy as np
+
+    tools = runpy.run_path(str(ROOT / "tools" / "make_nats_figures.py"))
+    for count, weights, matches, examined in tools["minimal_examples"]():
+        assert np.count_nonzero(weights) == count
+        assert not matches.capped and examined > 0
+        best = [c for c in matches if abs(c.regret - matches[0].regret) < 1e-8]
+        texts = {tools["SP"].text_of(list(c.codeword[:3])) for c in best}
+        assert matches[0].regret == 0
+        if count == 24:
+            assert len(matches) == 2325 and texts == {"9006"}
+        else:
+            assert count == 23
+            assert len(matches) == 4096 and texts == {"9006", "{0638"}
+
+
 def test_zxing_does_not_find_the_opening_photo():
     image = cv2.imread(str(ROOT / "docs" / "_static" / "label-f.png"))
     assert image is not None

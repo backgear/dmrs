@@ -136,7 +136,8 @@ class Place:
 
 
 def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px: float, *,
-           left_bar: bool = True, maps: dict | None = None, deadline: float | None = None) -> Place:
+           left_bar: bool = True, maps: dict | None = None, deadline: float | None = None,
+           strategy: str = "grid") -> Place:
     """Place a `size`×`size` grid on `image` (BGR) near `center` (x, y pixels) with modules about `module_px` wide.
 
     The estimates need only be good to about a module and ten percent. The turn is found from the image
@@ -144,7 +145,9 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     symbols with a thin left bar; the quarter turn is then not searched. `maps` is a dict of
     `dmrs.sampling.Maps` options (`sat_max`, `white_span`, `chroma_max`) for photos with a colored cover.
     `deadline` is a `time.monotonic()` value: batches of places run likeliest first, and the rest are skipped
-    once it passes (at least one batch always runs).
+    once it passes (at least one batch always runs). `strategy="phase"` uses native
+    edge-phase placement after straightening instead of the default dense grid.
+    It searches whole-module offsets, then refines position, pitch and residual turn.
     """
     import cv2
 
@@ -154,6 +157,8 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     from .sampling import Maps
 
     spec(size)
+    if strategy not in ("grid", "phase"):
+        raise ValueError("strategy must be 'grid' or 'phase'")
     if not np.isfinite([*center, module_px]).all() or module_px <= 0:
         raise ValueError("center and module_px must be finite, module_px positive")
     half = int(np.ceil((size / 2 + REACH + 4) * module_px * 1.1))
@@ -168,27 +173,41 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     mp = Maps(crop, module_px, **(maps or {}))
     scan = BorderScan(crop, module_px, size, left_bar=left_bar, maps=mp)
     lx, ly = rot @ np.array([cx - x0, cy - y0, 1.0])
-    shifts = np.arange(-REACH, REACH + 1e-9, STEP) * module_px
-    gx, gy = np.meshgrid(lx + shifts, ly + shifts)
-    gx, gy = gx.ravel(), gy.ravel()
-    # likeliest batches first, so a deadline cuts the least likely
-    batches = sorted(((dt, sc) for dt in TURN_SLACK for sc in SCALES), key=lambda b: (abs(b[0]), abs(b[1] - 1.0)))
     best, seen_x, seen_y, seen_s = None, [], [], []
-    for i, (dt, sc) in enumerate(batches):
-        if deadline is not None and i and time.monotonic() > deadline:
-            break
-        A = similarity(gx, gy, module_px * sc, dt)
-        if left_bar:
-            sc_k = scan.scores_affine_turns(A)
-            k = np.argmax(sc_k, axis=0)
-            s = sc_k[k, np.arange(sc_k.shape[1])]
-        else:
-            s = scan.scores_affine(A)
-            k = np.zeros(len(s), int)
-        seen_x.append(gx), seen_y.append(gy), seen_s.append(s)
-        j = int(np.argmax(s))
-        if best is None or s[j] > best[0]:
-            best = (float(s[j]), A[j], int(k[j]))
+    if strategy == "phase":
+        from .phase import phases
+
+        pitch, bx, by, _ = phases(crop, lx, ly, module_px, half=size / 2 + 1, native=True)
+        native = mp.native()
+        budget = None if deadline is None else deadline - time.monotonic()
+        rows, _ = native.phase_places((lx, ly), (pitch, bx, by), size=size,
+                                       left_bar=left_bar, budget=budget)
+        values = np.array(rows)
+        j = int(np.argmax(values[:, 0]))
+        score, x, y, pitch, degrees, turn = rows[j]
+        best = (score, similarity(x, y, pitch, degrees)[0], turn)
+        seen_x.append(values[:, 1]), seen_y.append(values[:, 2]), seen_s.append(values[:, 0])
+    else:
+        shifts = np.arange(-REACH, REACH + 1e-9, STEP) * module_px
+        gx, gy = np.meshgrid(lx + shifts, ly + shifts)
+        gx, gy = gx.ravel(), gy.ravel()
+        # likeliest batches first, so a deadline cuts the least likely
+        batches = sorted(((dt, sc) for dt in TURN_SLACK for sc in SCALES), key=lambda b: (abs(b[0]), abs(b[1] - 1.0)))
+        for i, (dt, sc) in enumerate(batches):
+            if deadline is not None and i and time.monotonic() > deadline:
+                break
+            A = similarity(gx, gy, module_px * sc, dt)
+            if left_bar:
+                sc_k = scan.scores_affine_turns(A)
+                k = np.argmax(sc_k, axis=0)
+                s = sc_k[k, np.arange(sc_k.shape[1])]
+            else:
+                s = scan.scores_affine(A)
+                k = np.zeros(len(s), int)
+            seen_x.append(gx), seen_y.append(gy), seen_s.append(s)
+            j = int(np.argmax(s))
+            if best is None or s[j] > best[0]:
+                best = (float(s[j]), A[j], int(k[j]))
     score, A, turn = best
     # margin: over the best place at least a module away
     far = np.hypot(np.concatenate(seen_x) - A[0, 2], np.concatenate(seen_y) - A[1, 2]) >= module_px

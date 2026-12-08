@@ -1,74 +1,151 @@
-# Nats: how much the image tells us
+# Nats
 
-A **nat** is a unit of information. A clear black or white square tells us more than
-one blurred into the paper or hidden under a bag. Grayish squares may carry little
-information, and a square we cannot judge carries none.
+![A 10×10 Data Matrix with every interior module unknown except the lower-left one, observed black](_static/nats-one-module.svg)
 
-The soft matcher assigns each square a value that represents how likely it is to
-be white or black. A positive value favors white; a negative one favors black.
-The farther the value is from zero, the more confident the evidence. Zero means
-neither color is favored. Brightness alone is not enough: a gray square may still
-look clearly black against the nearby paper, while a colored cover may tell us
-nothing about the printed square beneath it.
+How many bits of information does this contain?
 
-As a rough scale, a clear square carries about +3 or −3 nats, depending on its
-color. A 10×10 code has 8×8 interior squares, so a fully visible code can carry
-around 8×8×3 = 192 nats of evidence. A 10-nat gap means the better answer is
-`e^10` (about 22,000) times as likely as that particular alternative under the
-reader's model—not that it is 22,000 times as likely to be correct as wrong,
-since there may be many alternatives.
+The border is fixed, so it tells us where the grid is, not what the label says.
+Inside it, 63 modules are gray: we have no evidence about their colors. Just one,
+the lower-left interior module, is observed black.
 
-When a possible code disagrees with a square, it pays that square's confidence in
-nats. Disagreeing with a clear square costs more than disagreeing with an uncertain
-one; a hidden square costs nothing either way. Add those costs across the code and
-you get its **loss**. The best answer has the smallest loss.
+## One observation, half the possible codes
 
-`decode` returns the answers close to that best one. By default, it includes every
-answer the search finds less than 10 nats worse. That allowance is the **margin**.
-One answer means the search found no close rival; several mean the image leaves
-an ambiguity. The search has limits, and the 10-nat default is a round number,
-not a calibrated guarantee that a lone answer is right.
+Suppose we know that black module perfectly. It rules out every valid code that
+has white at that position. For the unconstrained 10×10 Reed-Solomon code, exactly
+half the valid codes remain. This observation supplies **one bit of information**.
 
-If you know something else about the label, such as its format, you can give
-matching answers credit in the same unit. These [boosts](boosts.md) change the
-comparison, so the resulting gaps reflect both the image and your assumptions.
+Parity does not make that single observation worth more than a bit. It makes
+more positions useful. A 10×10 symbol has 24 data bits and 40 parity bits, but
+all **64 encoded bit positions** can supply evidence about the same 24 free bits.
+An observed parity bit is not less useful merely because it is not a data bit.
 
-## What it costs
+Pick any interior square and consider all possible valid codes: half print it
+black and half print it white. With all 24 data bits unconstrained, knowing that
+one square is black reduces the possibilities from `2^24` to `2^23`.
 
-The search takes patterns of flipped basis bits cheapest first. It stops when no
-unseen pattern can be within `margin` of the best, or after `max_order` flips. The
-worst case is every pattern, `C(K, <= max_order)`, at about 0.34 microseconds each
-(one thread, 10×10):
+Further observations need not each halve the possibilities again. They may
+repeat constraints we already know. Enough independent, correct observations
+can determine all 24 free bits, but there are only 24 bits of payload uncertainty
+to remove—not 64. A known text format or a restricted list of labels changes
+which possibilities we start with.
 
-| Code (free bits K) | Order 4 | Order 5 | Order 6 (worst) | Patterns at order 6 |
-| --- | ---: | ---: | ---: | ---: |
-| Plain (24) | 3.4 ms | 17 ms | 67 ms | 190,051 |
-| Digit pairs (21) | 1.9 ms | 8.6 ms | 29 ms | 82,160 |
-| Digits (12) | 0.2 ms | 0.6 ms | 0.8 ms | 2,510 |
+![The left half of the interior of 9006 is observed; the right half is gray and unknown](_static/nats-half-observed.svg)
 
-How much of that a view pays depends on its best loss, which grows with the number
-of wrong modules, because the margin is measured from the best. 10×10, no cover,
-order 6, mean ms over 100 views:
+What if we can see the left half? Here the visible squares come from `9006`,
+and the right half tells us nothing. If the visible squares were known perfectly,
+any code that disagreed with them would be impossible. But our reader does not
+claim perfect observations: it assigns finite weights, here −3 for black and
++3 for white. **All possible codes still have nonzero likelihood under this
+model.** Most have vanishingly little likelihood compared with the best-fitting
+ones, but a disagreement makes them unlikely, not impossible.
 
-| Wrong modules | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Plain, margin 10 | 0.2 | 0.9 | 4.7 | 20 | 61 | 62 | 62 |
-| Plain, margin 5 | 0.0 | 0.1 | 0.6 | 2.5 | 9.0 | 29 | 62 |
-| Plain, margin 2 | 0.0 | 0.1 | 0.1 | 0.6 | 2.9 | 13 | 37 |
-| Pairs, margin 10 | 0.1 | 0.5 | 2.3 | 9.2 | 26 | 26 | 26 |
-| Digits, margin 10 | 0.0 | 0.1 | 0.2 | 0.5 | 0.7 | 0.7 | 0.7 |
+These smaller, clean symbols are the **first four candidates actually returned
+by the decoder** for that half-visible grid, without format rules or boosts:
 
-With five or six wrong modules the default reaches the full worst case. The cover
-matters less: 30% cover with four wrong costs the same as no cover with four wrong
-(65 against 61 ms), and 50% cover is cheaper (11 ms) because most bits tie at cost 0
-and the list is capped or small before the search reaches far.
+![Four clean candidates: 9006 at zero loss, a non-text code and 747007 at six nats, and {0638 at nine nats](_static/nats-half-candidates.svg)
 
-You can lower either knob. A smaller `margin` stops sooner and returns a shorter
-list; a smaller `max_order` caps the worst case and may miss a truth that needs more
-flips. Known bits (a digits label) cut the worst case from 190,051 patterns to 2,510.
-Margin 5 on plain, four wrong, no cover: 9 ms, and the truth was still the only
-listed codeword in all 100 views.
+The first fits every visible square. The next two disagree at just two visible
+squares, so each loses `2 × 3 = 6` nats, giving it about 1/403 of the first
+candidate's likelihood. The fourth disagrees at three and loses 9 nats, about 1/8100.
+They may differ freely in the gray half; we pay no cost for those differences.
+The candidate with data bytes `FF 88 88` is also a valid error-correcting code,
+and the decoder recovers those bytes. They do not form a printable label;
+many applications expect printable characters only. That expectation is an
+extra constraint, not something the observed squares tell us.
 
-**No time limit.** `decode` has no deadline: set `max_order` and `margin` to fit the
-budget, and the worst case is the table above. `locate` takes its own `deadline`
-([find the grid](index.md)); that budgets a different kind of work.
+This run returned 26 candidates inside a 10-nat margin, with `max_order=6` and
+`limit=1000`. That bounded list is not all the codes with nonzero likelihood.
+The figures are generated by `uv run python tools/make_nats_figures.py`, which
+runs the decoder and draws the returned bytes rather than inventing alternatives.
+
+## How few visible squares are enough?
+
+Without a format rule or other prior knowledge, the theoretical minimum is
+**24 independent, perfectly known interior bits**: enough to determine the
+24 data bits.[^equal-weight] "Independent" matters here. A square that only repeats what the
+others already tell us does not bring us closer to that minimum.
+
+But our observations have finite weights, not perfect certainty. With only
+24 independent observations, one code can match all of them, yet many other
+codes can come close. There are no extra observations to check the first 24
+against. A unique best answer can therefore be much less convincing than it
+was with more visible print.
+
+We can try this on the same `9006` example. Select 24 independent squares from
+the visible left half, then hide one more. Run the decoder again with weights
+of ±3 and a 10-nat margin:
+
+| Observed interior squares | Codes tied for first | Candidates returned within 10 nats |
+| --- | ---: | ---: |
+| Original left half: 32 | 1 | 26 |
+| Arbitrary: 24 | 1 | 2325 |
+| One fewer: 23 | 2 | 4096 |
+
+The 24-square view still puts `9006` first, but alternatives start only 3 nats
+behind it. With 23 squares, **`9006` and `{0638` tie for first**: both match every
+observed square. Neither the image nor their order in the list tells us which
+is right, and many other candidates are close behind.
+
+See `tools/make_nats_figures.py` for the code that runs these examples.
+
+[^equal-weight]: Or parity bits—they're all equal weight.
+
+## A faint observation is not a known bit
+
+The black square in the diagram is a simplification. In a photograph it might be
+faint ink, a shadow, or part of the cover. Rather than assert black and discard
+all the white alternatives, we give the square a **signed evidence weight**:
+
+- Positive favors white.
+- Negative favors black.
+- Zero contributes nothing either way.
+
+We use strengths around **+3 or −3 nats** as a convenient scale for clear modules.
+The calibration is heuristic, not a measured error guarantee. Keeping useful
+weights around a few units makes them easier to read than tiny fractions; weak
+samples can still be well below 1.0. The current sampler's
+[endpoints are asymmetric](soft-matching.md#why-white-and-black-have-different-strengths):
+about +3.42 for white and −2.50 for black.
+
+Every encoded module is scored by the same rule, whether it carries data or
+parity. A parity module does not receive an extra multiplier. The strength of the image evidence sets each module's weight: clear observations
+weigh more than faint ones.
+
+## Why call the weight nats?
+
+A **nat** uses the natural logarithm; a bit uses base two. One bit is `ln(2)`,
+about 0.693 nats.
+
+The weights are used as log-likelihood ratios,
+`L = ln(P(white) / P(black))`. A weight of −3 represents a black preference of
+`e^3`, about 20 to 1, under that model. A candidate choosing white at that square
+loses 3 nats relative to a candidate choosing black. It is not eliminated.
+A hidden square at zero costs neither candidate anything.
+
+The approximate strength 3 is a modeling choice, not a unit conversion. Doubling
+all weights would double all disagreement costs; margins and boosts would need
+to be reconsidered too. The represented odds are only as good as the calibration.
+
+**An evidence weight of 3 does not mean the module contains three nats of payload
+information.** A binary module can reveal at most one bit. Its weight says how
+strongly we prefer one color, not how many independent data bits that color
+encodes. Likewise, summing 64 weights of magnitude 3 gives a possible disagreement
+cost near 192 nats, not 192 nats of independent information in the label.
+
+## Compare complete codes
+
+To score an answer, add the magnitudes of the weights whose signs it contradicts.
+A wrong choice at a clear module costs more than one at a faint module. Unknown
+modules cost nothing. The [LLR Regret](llr-regret.md) page explains how these per-module weights
+combine into a score for a sequence of bits.
+
+A 10-nat gap means the best answer has about `e^10`, or 22,000, times the likelihood
+of that particular alternative under the model. It is not the probability that
+the best answer is right: there may be many alternatives, the search has bounds,
+and the image model may be wrong.
+
+By default, [decoding](decode.md) returns answers within a 10-nat margin of the
+best found. Several answers preserve an ambiguity rather than hide it. One
+uncapped answer means no close rival was retained within the search bounds,
+not that the image proves the answer. [Boosts](boosts.md) add assumptions in the
+same units; their contribution is not new evidence from the photograph.

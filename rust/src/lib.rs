@@ -3,6 +3,7 @@
 mod regret;
 mod sampling;
 mod filters;
+mod phase;
 
 use numpy::{
     PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods,
@@ -150,6 +151,7 @@ fn regret_locate(
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<sampling::NativeMaps>()?;
+    m.add_function(wrap_pyfunction!(phase::edge_phases, m)?)?;
     m.add_function(wrap_pyfunction!(filters::minmax_filter, m)?)?;
     m.add_function(wrap_pyfunction!(filters::separable_filter, m)?)?;
     m.add_function(wrap_pyfunction!(regret_decode, m)?)?;

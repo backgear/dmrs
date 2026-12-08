@@ -34,20 +34,22 @@ def _view(k=0, degrees=0.0, cover=None):
     return _turned(np.rot90(img, k).copy(), *center, degrees), center
 
 
+@pytest.mark.parametrize("strategy", ["grid", "phase"])
 @pytest.mark.parametrize("k", range(4))
 @pytest.mark.parametrize("degrees", [0.0, -4.0, 20.0])
-def test_locate_finds_any_turn_from_a_rough_center_and_module_size(k, degrees):
+def test_locate_finds_any_turn_from_a_rough_center_and_module_size(k, degrees, strategy):
     img, (cx, cy) = _view(k, degrees)
-    place = dmrs.locate(img, 10, (cx + 4, cy - 5), M * 1.05)
+    place = dmrs.locate(img, 10, (cx + 4, cy - 5), M * 1.05, strategy=strategy)
     assert place.turn == k
     assert place.border.agree == 36 and place.border.wrong == 0 and place.border.worth_decoding
     assert abs(place.center[0] - cx) < 2 and abs(place.center[1] - cy) < 2
     assert place.decode().text == "9006"
 
 
-def test_a_cover_over_the_top_gives_gray_border_modules_and_still_verifies_or_says_so():
+@pytest.mark.parametrize("strategy", ["grid", "phase"])
+def test_a_cover_over_the_top_gives_gray_border_modules_and_still_verifies_or_says_so(strategy):
     img, (cx, cy) = _view(cover="red")
-    place = dmrs.locate(img, 10, (cx, cy), M)
+    place = dmrs.locate(img, 10, (cx, cy), M, strategy=strategy)
     assert place.border.gray > 0 and place.border.wrong == 0 and place.border.worth_decoding
     assert place.verify("9006") in ("yes", "cannot tell")
     assert place.verify("1234") != "yes"
@@ -62,10 +64,11 @@ def test_verify_answers_yes_no_and_cannot_tell():
     assert dmrs.locate(gray, 10, (cx, cy), M).verify("9006") == "cannot tell"
 
 
-def test_a_blank_photo_is_not_worth_decoding():
+@pytest.mark.parametrize("strategy", ["grid", "phase"])
+def test_a_blank_photo_is_not_worth_decoding(strategy):
     img, (cx, cy) = _view()
     blank = np.full_like(img, 235)
-    assert not dmrs.locate(blank, 10, (cx, cy), M).border.worth_decoding
+    assert not dmrs.locate(blank, 10, (cx, cy), M, strategy=strategy).border.worth_decoding
 
 
 def test_the_package_import_does_not_load_opencv():
@@ -76,9 +79,10 @@ def test_the_package_import_does_not_load_opencv():
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
-def test_a_deadline_in_the_past_still_returns_a_place():
+@pytest.mark.parametrize("strategy", ["grid", "phase"])
+def test_a_deadline_in_the_past_still_returns_a_place(strategy):
     import time
 
     img, (cx, cy) = _view()
-    place = dmrs.locate(img, 10, (cx, cy), M, deadline=time.monotonic() - 1)
+    place = dmrs.locate(img, 10, (cx, cy), M, deadline=time.monotonic() - 1, strategy=strategy)
     assert place.border.agree == 36

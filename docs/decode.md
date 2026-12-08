@@ -71,42 +71,26 @@ alternatives together.
 possibilities than it shows. Even a unique result is limited by how far the search
 looked, and the bytes need not be valid text.
 
-## Verify an expected text
+## Bound the work and interpret the result
 
-Checking a text you already expect is an easier problem than working out an
-unknown label: you can ask whether the image supports that particular answer.
-It still needs enough evidence to distinguish it from other answers. A guess
-about the text does not itself count as evidence.
+`place.decode()` accepts the options of `dmrs.regret.decode`:
 
-**Question:** is this text what the image shows, within the chosen margin?
-`verify` answers with one of three verdicts, and the third is not a failure.
+| Option | Default | Job |
+| --- | ---: | --- |
+| `margin` | 10.0 | Keep answers within this many nats of the best found |
+| `max_order` | 6 | Change at most this many most-reliable basis bits |
+| `limit` | 1,000 | Return at most this many complete codewords |
+| `threads` | 1 | Native decoder worker threads |
 
-```python
-place = dmrs.locate(image, size=10, center=(164, 99), module_px=10.5)
-place.verify("9006")        # "yes", "no" or "cannot tell"
-```
+`margin=None` instead returns the best `limit` candidates reached, regardless
+of their gaps. Smaller order or margin can reduce runtime, but narrows the
+search; it does not increase confidence in the first answer. Decoding has no
+deadline. The deadline accepted by `locate` only budgets placement.
 
-`verify` decodes once and applies one rule (`Reading.verify`, `margin=10.0` nats):
-"no" if the expected text is at least `margin` nats behind the best codeword; "yes" if it
-is the only codeword within the margin; else "cannot tell".
+`reading.examined` counts the search patterns examined. `candidate.regret`
+is twice the image disagreement cost in nats; `candidate.rank` also includes
+any boosts. The [LLR Regret](llr-regret.md) page explains those units and why
+search order is not a count of damaged modules.
 
-The same rule on 100 synthetic digit-pair labels per row (`benchmarks/verify.py`,
-`logs/verify.md`). Gray is all-zero evidence; noise is random evidence; the
-expected text in those rows is an unrelated label.
-
-| View | plain: yes / no / cannot tell | digit pairs known |
-| --- | --- | --- |
-| true label, nothing hidden | 100 / 0 / 0 | 100 / 0 / 0 |
-| true label, 30% cover, 1 wrong | 100 / 0 / 0 | 100 / 0 / 0 |
-| true label, 30% cover, 4 wrong | 1 / 0 / 99 | 23 / 0 / 77 |
-| true label, 50% or 70% cover | 0 / 0 / 100 | 0 / 0 / 100 |
-| **gray, unrelated text** | 0 / 0 / 100 | 0 / 0 / 100 |
-| noise, unrelated text | 0 / 98–100 / 0–2 | 0 / 98–100 / 0–2 |
-
-- **Never a wrong "yes".** No unrelated text was accepted in any row.
-- **Gray does not answer "no".** With no evidence every codeword ties, so the
-  expected text is as likely as any other: "cannot tell" is the correct answer, and
-  asking for "no" would claim evidence the image does not have. Noise does say "no",
-  because it contradicts the text.
-- **"Cannot tell" at high cover is honest.** At 50% cover the true label is one of
-  hundreds within the margin; see [occlusion](occlusion.md).
+If you have an expected text, [Verifying](verify.md) explains how to ask whether
+the evidence supports it without treating a guess as an observation.

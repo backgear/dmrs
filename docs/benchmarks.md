@@ -73,3 +73,9 @@ python benchmarks/native_orders.py      # order 2-6 on noisy views
 python tools/make_benchmark_figures.py  # redraw the figures from the logs
 python tools/make_cover_figures.py      # redraw the cover and margin figures (runs decode)
 ```
+
+```{toctree}
+:hidden:
+
+phase-benchmark
+```

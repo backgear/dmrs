@@ -102,6 +102,120 @@ impl NativeMaps {
         })
     }
 
+    /// Score phase-aligned whole-module offsets, then refine position, scale and turn.
+    /// Sampling uses the nominal pitch, as in BorderScan.scores_affine.
+    #[pyo3(signature = (center, grid, size=10, left_bar=true, budget=None))]
+    fn phase_places(
+        &self,
+        py: Python<'_>,
+        center: (f64, f64),
+        grid: (f64, f64, f64),
+        size: usize,
+        left_bar: bool,
+        budget: Option<f64>,
+    ) -> PyResult<(Vec<(f64, f64, f64, f64, f64, usize)>, bool)> {
+        let (cx, cy) = center;
+        let (m, bx, by) = grid;
+        if ![cx, cy, m, bx, by].iter().all(|v| v.is_finite())
+            || m <= 0.0
+            || !(10..=26).contains(&size)
+            || size % 2 != 0
+            || budget.is_some_and(|b| !b.is_finite())
+        {
+            return Err(PyValueError::new_err(
+                "finite center/grid/budget, positive pitch and even size 10..26 required",
+            ));
+        }
+        Ok(py.detach(|| {
+            let started = std::time::Instant::now();
+            let expired = || budget.is_some_and(|b| started.elapsed().as_secs_f64() > b);
+            let half = size as f64 / 2.0;
+            let x = bx + ((cx - half * m - bx) / m).round_ties_even() * m + half * m;
+            let y = by + ((cy - half * m - by) / m).round_ties_even() * m + half * m;
+            let mut centers: Vec<(f64, f64)> = (-2..=2)
+                .flat_map(|i| (-2..=2).map(move |j| (x + i as f64 * m, y + j as f64 * m)))
+                .collect();
+            centers.sort_by(|a, b| {
+                (a.0 - cx)
+                    .hypot(a.1 - cy)
+                    .total_cmp(&(b.0 - cx).hypot(b.1 - cy))
+            });
+            let mut cells = Vec::new();
+            for row in 0..size {
+                for col in 0..size {
+                    if (!left_bar && col == 0)
+                        || (row != 0 && row != size - 1 && col != 0 && col != size - 1)
+                    {
+                        continue;
+                    }
+                    let mut expect = [false; 4];
+                    for (turn, black) in expect.iter_mut().enumerate() {
+                        let (mut r, mut c) = (row, col);
+                        // np.rot90(border, turn)[row, col].
+                        for _ in 0..turn {
+                            (r, c) = (c, size - 1 - r);
+                        }
+                        *black = c == 0
+                            || r == size - 1
+                            || (r == 0 && c % 2 == 0)
+                            || (c == size - 1 && r % 2 == 1);
+                    }
+                    cells.push((col as f64 - half + 0.5, row as f64 - half + 0.5, expect));
+                }
+            }
+            let evaluate = |x: f64, y: f64, pitch: f64, degrees: f64| {
+                let (s, c) = degrees.to_radians().sin_cos();
+                let mut scores = [0.0; 4];
+                for &(u, v, expect) in &cells {
+                    let llr = self.sample(
+                        x + pitch * (c * u - s * v),
+                        y + pitch * (s * u + c * v),
+                        self.pitch,
+                    );
+                    for k in 0..if left_bar { 4 } else { 1 } {
+                        scores[k] +=
+                            std::f64::consts::LN_2 - softplus(if expect[k] { llr } else { -llr });
+                    }
+                }
+                let mut k = 0;
+                for i in 1..if left_bar { 4 } else { 1 } {
+                    if scores[i] > scores[k] {
+                        k = i;
+                    }
+                }
+                (scores[k], x, y, pitch, degrees, k)
+            };
+            let mut rows = Vec::new();
+            let mut best = None;
+            for (x, y) in centers {
+                if !rows.is_empty() && expired() {
+                    return (rows, true);
+                }
+                let row = evaluate(x, y, m, 0.0);
+                if best.is_none_or(|b: (f64, f64, f64, f64, f64, usize)| row.0 > b.0) {
+                    best = Some(row);
+                }
+                rows.push(row);
+            }
+            let (_, x, y, _, _, _) = best.unwrap();
+            let mut offsets: Vec<(f64, f64)> = (-2..=2)
+                .flat_map(|i| (-2..=2).map(move |j| (i as f64 * 0.125 * m, j as f64 * 0.125 * m)))
+                .collect();
+            offsets.sort_by(|a, b| a.0.hypot(a.1).total_cmp(&b.0.hypot(b.1)));
+            for degrees in [0.0, -1.0, 1.0] {
+                for scale in [1.0, 0.98, 1.02] {
+                    for &(dx, dy) in &offsets {
+                        if expired() {
+                            return (rows, true);
+                        }
+                        rows.push(evaluate(x + dx, y + dy, m * scale, degrees));
+                    }
+                }
+            }
+            (rows, false)
+        }))
+    }
+
     /// Return border scores, keeping the input hypothesis order. No Python callbacks.
     #[pyo3(signature = (affine, size=10, left_bar=true, threads=1, module_px=None))]
     fn scores_affine<'py>(

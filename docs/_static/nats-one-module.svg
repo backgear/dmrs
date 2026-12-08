@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-labelledby="title description">
+  <title id="title">A 10 by 10 Data Matrix with one observed interior module</title>
+  <desc id="description">The fixed border is black and white. All 64 interior modules are gray, meaning unknown, except the lower-left interior module, which is black.</desc>
+  <defs>
+    <pattern id="top" width="48" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#171717"/>
+    </pattern>
+    <pattern id="right" width="24" height="48" patternUnits="userSpaceOnUse">
+      <rect y="24" width="24" height="24" fill="#171717"/>
+    </pattern>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#777" stroke-width="0.65"/>
+    </pattern>
+  </defs>
+  <rect width="320" height="320" fill="white"/>
+  <g transform="translate(40 24)">
+    <rect width="240" height="240" fill="white"/>
+    <rect x="24" y="24" width="192" height="192" fill="#c7c7c7"/>
+    <rect width="240" height="24" fill="url(#top)"/>
+    <rect x="216" width="24" height="240" fill="url(#right)"/>
+    <rect width="24" height="240" fill="#171717"/>
+    <rect y="216" width="240" height="24" fill="#171717"/>
+    <rect x="24" y="192" width="24" height="24" fill="#171717"/>
+    <rect width="240" height="240" fill="url(#grid)" stroke="#777" stroke-width="0.65"/>
+  </g>
+  <text x="160" y="292" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#333">Gray = unknown; one interior module observed</text>
+</svg>

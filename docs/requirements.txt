@@ -1,0 +1,2 @@
+sphinx>=8,<10
+myst-parser>=4,<6

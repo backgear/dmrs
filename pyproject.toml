@@ -12,6 +12,11 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=2"]
 
+[project.urls]
+Repository = "https://github.com/backgear/dmrs"
+Documentation = "https://dmrs.readthedocs.io/"
+Issues = "https://github.com/backgear/dmrs/issues"
+
 [project.optional-dependencies]
 image = ["opencv-python-headless>=4.10"]
 test = ["pytest>=8.3", "pytest-benchmark>=5.1", "pytest-slowtrace>=0.2", "zxing-cpp>=2.3"]

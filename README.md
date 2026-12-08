@@ -5,7 +5,7 @@ Read Data Matrix labels partly hidden by a bag, shadow, or damaged print.
 image leaves more than one. If you know the label's format or have a list of
 possible texts, you can use that information to help the reader.
 
-![A partly covered label, its fitted grid, and the evidence in its squares](docs/_static/covered-label.png)
+![A partly covered label, its fitted grid, and the evidence in its squares](https://raw.githubusercontent.com/backgear/dmrs/main/docs/_static/covered-label.png)
 
 This label says **9006**. A conventional barcode detector does not find a symbol
 in the photo, but enough evidence remains to read it once the grid is placed.
@@ -66,24 +66,24 @@ Most labels have a full left border; leave out `left_bar=False` for those.
 
 A covered square contributes no evidence. If several texts fit what remains,
 `reading.matches` returns them best first rather than pretending the first is
-certain. By default, it keeps answers less than 10 [nats](docs/nats.md) behind the
+certain. By default, it keeps answers less than 10 [nats](https://dmrs.readthedocs.io/en/latest/nats.html) behind the
 best, up to 1,000 results. `reading.capped` tells you when that limit cut the list
 short. Even a single result is limited by how far the search looked, and some
 valid codes do not contain readable text.
 
 If you already expect a particular text, `reading.verify(text)` returns `"yes"`,
 `"no"`, or `"cannot tell"`. If you have hints rather than an expected answer—say,
-one to three uppercase letters, or a list of part numbers—use [boosts](docs/boosts.md).
+one to three uppercase letters, or a list of part numbers—use [boosts](https://dmrs.readthedocs.io/en/latest/boosts.html).
 A hint can help distinguish answers, but a wrong assumption can favor the wrong one.
 
 ## Learn more
 
-- [Searching](docs/searching.md): place the grid and interpret the border report.
-- [Decoding](docs/decode.md): inspect multiple possibilities or verify a text.
-- [Occlusion and wrong squares](docs/occlusion.md): what hidden and misleading evidence do.
-- [Nats](docs/nats.md): confidence, margins, and the cost of a search.
-- [Boosts](docs/boosts.md): use what you know about the label.
-- [Benchmarks](docs/benchmarks.md): measured time and recovery on synthetic views,
+- [Searching](https://dmrs.readthedocs.io/en/latest/searching.html): place the grid and interpret the border report.
+- [Decoding](https://dmrs.readthedocs.io/en/latest/decode.html): inspect multiple possibilities or verify a text.
+- [Occlusion and wrong squares](https://dmrs.readthedocs.io/en/latest/occlusion.html): what hidden and misleading evidence do.
+- [Nats](https://dmrs.readthedocs.io/en/latest/nats.html): confidence, margins, and the cost of a search.
+- [Boosts](https://dmrs.readthedocs.io/en/latest/boosts.html): use what you know about the label.
+- [Benchmarks](https://dmrs.readthedocs.io/en/latest/benchmarks.html): measured time and recovery on synthetic views,
   not guarantees for photographs.
 
 ## Development
@@ -103,4 +103,4 @@ Generated logs and local documentation backups are not tracked.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](https://github.com/backgear/dmrs/blob/main/LICENSE).

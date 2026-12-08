@@ -2,7 +2,7 @@
 
     python benchmarks/boost.py [--rounds 7] > boost.md
 
-`sweep` scales the digit-pair table from 0 to 3 nats in half-nat steps, and adds letter labels the table is wrong
+`sweep` scales the digit-pair table from 0 to 3 nats, and adds letter labels the table is wrong
 about.
 """
 
@@ -82,7 +82,7 @@ def accuracy(seeds=50):
         print(f"| {size} | `{text}` | {rows} | {wrong} | {plain} | {boosted} | {rescued} | {spoiled} |", flush=True)
 
 
-BOOSTS = tuple(x / 2 for x in range(7))  # 0 to 3 nats for a digit pair, in halves; digit_pairs scaled by boost / 8
+BOOSTS = (0, 1, 1.5, 2, 3)  # nats for a digit pair; digit_pairs scaled by boost / 8
 
 
 def sweep(seeds=50):

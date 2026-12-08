@@ -156,18 +156,18 @@ the search try more flip patterns than the order allows.
 
 ### How large should a boost be?
 
-The same views and table, scaled so a digit pair gets 0 to 3 nats in half-nat steps
-(single digits and unused bytes scale with it). The last two rows are letter labels,
-which the digit table is wrong about. Each cell is the share of views whose top result
-is the right text.
+The same views and table, scaled so a digit pair gets 0 to 3 nats (single digits and
+unused bytes scale with it). The last two rows are letter labels, which the digit
+table is wrong about. Each cell is the share of views whose top result is the right
+text.
 
-| Size | Text | Corrupted | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | `900612` | 52% | 42% | 66% | 72% | 74% | 80% | 80% | 82% |
-| 12 | `9006123456` | 51% | 64% | 92% | 98% | 98% | 98% | 98% | 98% |
-| 16 | `900690069006900690069006` | 45% | 46% | 92% | 98% | 100% | 100% | 100% | 100% |
-| 10 | `ABC` (wrong table) | 52% | 46% | 38% | 26% | 14% | 0% | 0% | 0% |
-| 12 | `ABCDE` (wrong table) | 51% | 50% | 54% | 48% | 2% | 0% | 0% | 0% |
+| Size | Text | Corrupted | 0 | 1 | 1.5 | 2 | 3 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | `900612` | 52% | 42% | 72% | 74% | 80% | 82% |
+| 12 | `9006123456` | 51% | 64% | 98% | 98% | 98% | 98% |
+| 16 | `900690069006900690069006` | 45% | 46% | 98% | 100% | 100% | 100% |
+| 10 | `ABC` (wrong table) | 52% | 46% | 26% | 14% | 0% | 0% |
+| 12 | `ABCDE` (wrong table) | 51% | 50% | 48% | 2% | 0% | 0% |
 
 On these views the optimal value appears around 1 nat. By then digit labels have
 most of the benefit, and past 2 nats little changes; the 8-nat table above does no
@@ -217,14 +217,14 @@ The `ABC` views again, with `final` giving 8 nats to one to three uppercase lett
 order 6, 10-nat margin. Without a bound: one run per view. With a bound: median of
 5. All settings returned identical lists.
 
-| Corrupted | Seed | **Without (ms)** | **Bound 8 (ms)** | Bound 32 (ms) | Bound 128 (ms) |
+| Corrupted | Seed | **Without (ms)** | Bound 128 (ms) | Bound 32 (ms) | **Bound 8 (ms)** |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 31% | 0 | **32020.8** | **71.8** | 141.8 | 146.8 |
-| 31% | 1 | **31785.9** | **30.3** | 138.9 | 147.0 |
-| 31% | 2 | **31318.6** | **66.9** | 146.3 | 153.1 |
-| 51% | 0 | **24962.4** | **98.5** | 105.8 | 107.9 |
-| 51% | 1 | **24370.6** | **108.7** | 106.8 | 107.8 |
-| 51% | 2 | **24296.6** | **98.8** | 105.9 | 107.1 |
+| 31% | 0 | **32020.8** | 146.8 | 141.8 | **71.8** |
+| 31% | 1 | **31785.9** | 147.0 | 138.9 | **30.3** |
+| 31% | 2 | **31318.6** | 153.1 | 146.3 | **66.9** |
+| 51% | 0 | **24962.4** | 107.9 | 105.8 | **98.5** |
+| 51% | 1 | **24370.6** | 107.8 | 106.8 | **108.7** |
+| 51% | 2 | **24296.6** | 107.1 | 105.9 | **98.8** |
 
 Without a bound, the decoder calls `final` in Python on all 190,051 patterns the
 order allows, which takes 24 to 32 seconds. A bound equal to what `final` really

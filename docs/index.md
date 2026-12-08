@@ -9,22 +9,22 @@ we know where to put the grid, almost every module still carries some evidence:
 wrong color. A cover looks worse to a detector than to a reader that already knows
 where to look.*
 
-`dmrs` reads square 10×10 to 26×26 ECC200 symbols that a bag, a shadow or a bad
-print has damaged. You give it a photo and a rough guess of where the label is; it
-does four jobs, in this order:
+`dmrs` reads square, single-region ECC200 symbols from 10×10 to 26×26 that a bag, a
+shadow, or a bad print has damaged. You give it a photo and a rough guess of where
+the label is; it does four jobs, in this order:
 
-1. **[Find the squares](searching.md).** Try nearby positions, sizes, and turns until the grid's
-   border fits the photo. The border has a fixed pattern, so this does not require
-   knowing what the label says.
+1. **[Find the squares](searching.md).** Try nearby positions, sizes, and turns
+   until the grid's border fits the photo. The border has a fixed pattern, so this
+   does not require knowing what the label says.
 2. **Check the fit.** Report how many border squares agree with that pattern, how
    many are hidden, and how many disagree. A poor fit is a reason not to try a read.
-3. **[Read what is visible](decode.md).** Compare possible codes with the squares in the photo.
-   A clear image may leave one answer; a partly covered one may leave several.
-   The result includes every answer the search finds close enough to the best,
-   with the gaps measured in [nats](nats.md). It does not choose between answers
-   the image cannot tell apart.
-4. **Use what else you know.** Check an expected text with [`verify`](verify.md), or tell the
-   decoder about a known format or list of labels with [boosts](boosts.md).
+3. **[Read what is visible](decode.md).** Compare possible codes with the squares in
+   the photo. A clear image may leave one answer; a partly covered one may leave
+   several. The result includes every answer the search finds close enough to the
+   best, with the gaps measured in [nats](nats.md). It does not choose between
+   answers the image cannot tell apart.
+4. **Use what else you know.** Check an expected text with [`verify`](verify.md), or
+   tell the decoder about a known format or list of labels with [boosts](boosts.md).
    That extra information can separate answers that look equally good in the photo.
 
 ```python
@@ -32,7 +32,7 @@ import cv2
 import dmrs
 
 image = cv2.imread("docs/_static/label-f.png")
-# a rough center (x, y) and module size, in pixels; no angle or scale search to set
+# a rough center (x, y) and the width of one square, in pixels; no angle or scale to set
 place = dmrs.locate(image, size=10, center=(164, 99), module_px=10.5, left_bar=False)
 # left_bar=False: this first-print label has a thin left bar
 
@@ -47,8 +47,12 @@ assert place.verify("9006") == "yes"
 
 A single match means every other codeword in reach is at least 10 nats worse. That is
 not an acceptance decision: the decoded bytes may not be valid text, and the 10 is a
-round number, not a calibrated bar. `verify` turns it into one of "yes", "no" and
+round number, not a calibrated bar. `verify` turns it into one of "yes", "no", and
 "cannot tell".
+
+[How it works](how-it-works.md) explains the code layout, the evidence, and the search
+behind these steps. [Benchmarks](benchmarks.md) measures time and recovery on synthetic
+views; those numbers are not guarantees for photographs.
 
 ```{toctree}
 :maxdepth: 2

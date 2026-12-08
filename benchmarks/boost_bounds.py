@@ -52,7 +52,7 @@ def timed(fn):
     return (time.perf_counter() - t) * 1e3, out
 
 
-FMAX = (8.0, 32.0, 128.0)  # declared bounds; `final` never returns more than 8
+FMAX = (128.0, 32.0, 8.0)  # declared bounds, loosest first; `final` never returns more than 8
 
 
 def bound(seeds, rounds):

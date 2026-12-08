@@ -66,20 +66,25 @@ Most labels have a full left border; leave out `left_bar=False` for those.
 
 A covered square contributes no evidence. If several texts fit what remains,
 `reading.matches` returns them best first rather than pretending the first is
-certain. By default, it keeps answers less than 10 [nats](https://dmrs.readthedocs.io/en/latest/nats.html) behind the
-best, up to 1,000 results. `reading.capped` tells you when that limit cut the list
-short. Even a single result is limited by how far the search looked, and some
-valid codes do not contain readable text.
+certain. By default, it keeps answers less than 10
+[nats](https://dmrs.readthedocs.io/en/latest/nats.html) behind the best, up to 1,000
+results. `reading.capped` tells you when that limit cut the list short. Even a
+single result is limited by how far the search looked, and some valid codes do not
+contain readable text.
 
 If you already expect a particular text, `reading.verify(text)` returns `"yes"`,
 `"no"`, or `"cannot tell"`. If you have hints rather than an expected answer—say,
-one to three uppercase letters, or a list of part numbers—use [boosts](https://dmrs.readthedocs.io/en/latest/boosts.html).
-A hint can help distinguish answers, but a wrong assumption can favor the wrong one.
+one to three uppercase letters, or a list of part numbers—use
+[boosts](https://dmrs.readthedocs.io/en/latest/boosts.html). A hint can help
+distinguish answers, but a wrong assumption can favor the wrong one.
 
 ## Learn more
 
 - [Searching](https://dmrs.readthedocs.io/en/latest/searching.html): place the grid and interpret the border report.
-- [Decoding](https://dmrs.readthedocs.io/en/latest/decode.html): inspect multiple possibilities or verify a text.
+- [Decoding](https://dmrs.readthedocs.io/en/latest/decode.html): inspect multiple possibilities.
+- [Verifying](https://dmrs.readthedocs.io/en/latest/verify.html): check an expected text: yes, no, or cannot tell.
+- [How it works](https://dmrs.readthedocs.io/en/latest/how-it-works.html): the code layout, Reed-Solomon,
+  soft evidence, and the decoder's search.
 - [Occlusion and wrong squares](https://dmrs.readthedocs.io/en/latest/occlusion.html): what hidden and misleading evidence do.
 - [Nats](https://dmrs.readthedocs.io/en/latest/nats.html): confidence, margins, and the cost of a search.
 - [Boosts](https://dmrs.readthedocs.io/en/latest/boosts.html): use what you know about the label.

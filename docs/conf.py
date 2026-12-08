@@ -4,9 +4,9 @@ myst_heading_anchors = 3  # lets pages link to another page's headings, as page.
 master_doc = "index"
 html_theme = "alabaster"
 html_theme_options = {
-    "globaltoc_collapse": False,
-    "globaltoc_maxdepth": 2,
-    "globaltoc_includehidden": True,
+    # Alabaster's sidebar reads these; keep every section expanded, not just the current one.
+    "sidebar_collapse": False,
+    "sidebar_includehidden": True,
 }
 html_sidebars = {
     "**": ["about.html", "navigation.html", "relations.html", "searchbox.html"],

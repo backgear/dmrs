@@ -40,7 +40,7 @@ class BorderReport:
 
     @property
     def worth_decoding(self) -> bool:
-        """Whether the score clears `bar`, the suggested bar for spending a decode ([border page](border.md)):
+        """Whether the score clears `bar`, the suggested bar for spending a decode ([Locating Codes](searching.md)):
         zero for the `Maps` border score, and for `strategy="affine"` an average vote per boundary (see
         `dmrs.steps.border_bar`)."""
         return self.score > self.bar

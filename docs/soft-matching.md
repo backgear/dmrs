@@ -60,7 +60,8 @@ transition direction; a channel that the cover mostly blocks need not dominate
 the result.
 
 A transition relates two squares. The known border anchors their colors, and
-belief propagation carries those relationships inward. The result is a
+[belief propagation](https://en.wikipedia.org/wiki/Belief_propagation) carries those
+relationships inward. The result is a
 floating-point evidence value per module:
 
 | Evidence | Meaning |
@@ -154,3 +155,17 @@ rotation and partial damage. Its image-registration approach is related to the
 use of phase for alignment here. Our periodic-grid estimator and boundary-step
 evidence are separate methods; this reference does not establish their accuracy
 or calibrate their weights.
+
+Judea Pearl, *Probabilistic Reasoning in Intelligent Systems: Networks of
+Plausible Inference*, Morgan Kaufmann (1988), ISBN 978-1-55860-479-7.
+
+S. L. Lauritzen and D. J. Spiegelhalter,
+[“Local computations with probabilities on graphical structures and their application to expert systems”](https://doi.org/10.1111/j.2517-6161.1988.tb01721.x),
+*Journal of the Royal Statistical Society, Series B*, 50(2), 157–224 (1988).
+
+Christopher M. Bishop, *Pattern Recognition and Machine Learning*, Springer
+(2006), ISBN 978-0-387-31073-2, p. 403.
+
+Bishop cites Pearl and Lauritzen–Spiegelhalter for belief propagation, which is
+exact on graphs without loops. Our module grid has loops, so `dmrs` runs the
+approximate, loopy form (Bishop §8.4.7).

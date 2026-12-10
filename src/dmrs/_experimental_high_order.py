@@ -70,10 +70,10 @@ def need(G, y, truth_bits):
 
 
 def known_bits(sp, n_bytes, kind="digits"):
-    """Data bits a fixed-format label fixes: {codeword-major bit index: value}.
+    """Data bits a fixed-format text fixes: {codeword-major bit index: value}.
 
-    `n_bytes` data bytes carry the label. Every later data byte is a pad, fixed by the standard, so all of
-    its bits are known. `kind="pairs"` also fixes the top bit of each label byte to 1 (a digit pair is
+    `n_bytes` data bytes carry the text. Every later data byte is a pad, fixed by the standard, so all of
+    its bits are known. `kind="pairs"` also fixes the top bit of each text byte to 1 (a digit pair is
     130..229); `"printable"` fixes it to 0 (33..127); `"digits"` fixes the pads only.
     """
     nd = sp.nd
@@ -126,11 +126,11 @@ class Prior:
 
     @classmethod
     def digits(cls, sp, n):
-        """n-digit label: digit pairs (130 + 00..99), a trailing single digit (49..58), then the pads."""
+        """n-digit text: digit pairs (130 + 00..99), a trailing single digit (49..58), then the pads."""
         pairs, single = divmod(n, 2)
         used = pairs + single
         if used > sp.nd:
-            raise ValueError("label does not fit")
+            raise ValueError("text does not fit")
         pads = sp.codewords("12" * pairs + "3" * single)[:sp.nd]
         free = [(i, np.arange(130, 230)) for i in range(pairs)]
         if single:

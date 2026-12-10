@@ -1,7 +1,7 @@
 # Benchmarks
 
 Time and success, measured on **z0** (Intel Xeon E5-2650 v2 at 2.60 GHz, one Rust
-thread unless stated), release build, machine idle. Views are synthetic: a label
+thread unless stated), release build, machine idle. Views are synthetic: a code
 grid with real-valued evidence (+3.42 white, −2.5 black), the top rows hidden
 (cover), and some visible modules wrong. They are not recovery rates on
 photographs. Each table names the script and log that made it; run the heavy ones
@@ -16,7 +16,7 @@ codeword sits from the evidence**, since the margin is measured from it.
 
 Each wrong module adds about 3 nats to the best codeword's loss, so a 10-nat window
 reaches further as wrong modules are added, and in a plain 10×10 symbol it covers every pattern
-by four or five wrong modules. A smaller margin or a known-digits label moves the
+by four or five wrong modules. A smaller margin or a known-digits code moves the
 whole curve down. The table behind the figure is on [nats and margin](nats.md).
 
 The worst case is every pattern at about 0.34 µs, and sets the ceiling per order
@@ -44,7 +44,7 @@ ran 2 to 4% slower with no time limit; it was removed.
 ![Views with one result, and it is the truth](_static/bench-clear-winner-by-cover.svg)
 
 The x axis is the number of top rows hidden, one row (10%) at a time, with two wrong
-visible modules in every view. Plain means any bytes; pairs and digits are a label
+visible modules in every view. Plain means any bytes; pairs and digits are a code
 known to be digit pairs or single digits. The truth stays in the list up to five rows
 hidden for plain and pairs, and up to seven for digits. It stays first to four rows
 for plain and pairs, and to five for digits. A clear winner (one result, and it is
@@ -56,7 +56,7 @@ the lists are capped ties and the truth appears only by chance
 other than 10 nats are on [nats and margin](nats.md)).
 
 Up to six wrong modules with no cover, the true codeword was first in all 100 views
-for every code. With a digits or digit-pair label, order 4 reached the best any search can do.
+for every code. With a digits or digit-pair code, order 4 reached the best any search can do.
 
 Boosts rescue truths the raw order buries (`benchmarks/boost.py`; 50 views per row,
 order 2, hidden rows plus wrong modules): 21 → 42 of 50 at 10×10, 32 → 49 at 12×12,

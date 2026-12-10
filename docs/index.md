@@ -2,7 +2,7 @@
 
 ![Label F behind a bag: photograph, fitted grid, and module evidence](_static/covered-label.png)
 
-*This label says **9006**. ZXing-cpp returns no Data Matrix symbol from the
+*This code says **9006**. ZXing-cpp returns no Data Matrix symbol from the
 [original photo](_static/label-f.png), even with error results enabled. Yet once
 we know where to put the grid, almost every module still carries some evidence:
 **all 64 interior squares have some, and six are low confidence**. Some prefer the
@@ -11,11 +11,11 @@ where to look.*
 
 `dmrs` reads square, single-region ECC200 symbols from 10×10 to 26×26 that a bag, a
 shadow, or a bad print has damaged. You give it a photo and a rough guess of where
-the label is; it does four jobs, in this order:
+the code is; it does four jobs, in this order:
 
 1. **[Find the squares](searching.md).** Try nearby positions, sizes, and turns
    until the grid's border fits the photo. The border has a fixed pattern, so this
-   does not require knowing what the label says.
+   does not require knowing what the code says.
 2. **Check the fit.** Report how many border squares agree with that pattern, how
    many are hidden, and how many disagree. A poor fit is a reason not to try a read.
 3. **[Read what is visible](decode.md).** Compare possible codes with the squares in
@@ -24,7 +24,7 @@ the label is; it does four jobs, in this order:
    best, with the gaps measured in [nats](nats.md). It does not choose between
    answers the image cannot tell apart.
 4. **Use what else you know.** Check an expected text with [`verify`](verify.md), or
-   tell the decoder about a known format or list of labels with [boosts](boosts.md).
+   tell the decoder about a known format or list of texts with [boosts](boosts.md).
    That extra information can separate answers that look equally good in the photo.
 
 ```python
@@ -34,7 +34,7 @@ import dmrs
 image = cv2.imread("docs/_static/label-f.png")
 # a rough center (x, y) and the width of one square, in pixels; no angle or scale to set
 place = dmrs.locate(image, size=10, center=(164, 99), module_px=10.5, left_bar=False)
-# left_bar=False: this first-print label has a thin left bar
+# left_bar=False: this first-print code has a thin left bar
 
 place.border               # BorderReport(score, agree, gray, wrong, margin)
 assert place.border.worth_decoding

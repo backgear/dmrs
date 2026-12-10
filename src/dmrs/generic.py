@@ -4,7 +4,7 @@ Views contain finite signed log-odds: positive white, negative black, zero
 neutral. The old measurements below describe the source implementation and
 are retained as context, not recalibrated dmrs acceptance guarantees.
 
-A bigger symbol has more Reed-Solomon codewords, so the same label text is
+A bigger symbol has more Reed-Solomon codewords, so the same text is
 spread over more modules and survives more covering. Everything the 10x10
 reader does carries over, parameterised by a `Spec` (side, data and parity
 codewords, where each codeword's 8 modules sit):

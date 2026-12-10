@@ -6,7 +6,7 @@ squares. It returns the best answers and the gaps between them, measured in
 several that it cannot tell apart.
 
 If you are not confident what you are looking at but have hints—a format, a list
-of possible labels, or some known digits—see [boosts](boosts.md).
+of possible texts, or some known digits—see [boosts](boosts.md).
 
 ## More than one possible answer
 
@@ -22,7 +22,7 @@ Gray squares are hidden; red outlines mark squares giving the wrong evidence.
 The bars show possible answers, with the true one in green. A shorter bar means a
 better fit, and the dashed line marks the 10-nat window. With one wrong square
 (left), only the true answer is close enough to return. With four (right), several
-answers fit well enough. Each row adds a different assumption about the label;
+answers fit well enough. Each row adds a different assumption about the code;
 knowing it contains digit pairs removes some of the alternatives.
 
 ![50% and 70% cover, one wrong square each](_static/cover-levels.svg)

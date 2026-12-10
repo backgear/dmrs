@@ -3,7 +3,7 @@
     python tools/make_cover_figures.py
 
 Writes docs/_static/cover-wrong.svg, cover-levels.svg and margin-codes.svg. The views are synthetic 10x10
-labels (digit pairs 130..229), real-valued evidence (+3.42 white, -2.5 black), top rows hidden, and some
+codes (digit pairs 130..229), real-valued evidence (+3.42 white, -2.5 black), top rows hidden, and some
 visible modules wrong. Every number is computed here by `decode`; nothing is copied from a log.
 """
 from pathlib import Path

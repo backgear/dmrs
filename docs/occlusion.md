@@ -32,10 +32,10 @@ the mean number of codewords within 10 nats ([nats and margin](nats.md) has the 
 
 ![30% cover with one wrong module, and with four](_static/cover-wrong.svg)
 
-Each column is one synthetic view of a digit-pair label (`tools/make_cover_figures.py`).
+Each column is one synthetic view of a digit-pair code (`tools/make_cover_figures.py`).
 Gray modules are hidden, a red outline marks a wrong module, and each bar chart lists
 codewords by how many nats worse than the best they are, with the 10-nat window dashed
-and the true codeword in green. The rows add what is known about the label: nothing
+and the true codeword in green. The rows add what is known about the code: nothing
 (plain), no control characters (a table that gives bytes 0 to 32 a −1,000 nat penalty,
 which leaves digit pairs and printable text), and digit pairs only.
 
@@ -61,7 +61,7 @@ The same one wrong module at higher cover:
 
 Past about half the modules, the evidence does not say which codeword is right;
 more search order does not help and the list reports it by growing. Fixing the
-bits that a label format implies ([adding nats back](boosts.md)) moves that point
+bits that a text format implies ([adding nats back](boosts.md)) moves that point
 out a long way.
 
 ## What a wrong module costs

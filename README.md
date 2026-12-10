@@ -1,18 +1,18 @@
 # dmrs
 
-Read Data Matrix labels partly hidden by a bag, shadow, or damaged print.
+Read Data Matrix codes partly hidden by a bag, shadow, or damaged print.
 `dmrs` uses the visible squares to find possible answers, and tells you when the
-image leaves more than one. If you know the label's format or have a list of
+image leaves more than one. If you know the code's format or have a list of
 possible texts, you can use that information to help the reader.
 
-![A partly covered label, its fitted grid, and the evidence in its squares](https://raw.githubusercontent.com/backgear/dmrs/main/docs/_static/covered-label.png)
+![A partly covered code, its fitted grid, and the evidence in its squares](https://raw.githubusercontent.com/backgear/dmrs/main/docs/_static/covered-label.png)
 
-This label says **9006**. A conventional barcode detector does not find a symbol
+This code says **9006**. A conventional barcode detector does not find a symbol
 in the photo, but enough evidence remains to read it once the grid is placed.
 
 `dmrs` supports square, single-region ECC200 symbols from **10×10 to 26×26**.
 It needs a rough location and square size in pixels; it is not a general barcode
-detector that finds every label in an arbitrary photograph.
+detector that finds every code in an arbitrary photograph.
 
 ## Install
 
@@ -29,7 +29,7 @@ python -m pip install '.[image]'
 The `image` extra installs OpenCV for reading photographs. Rust is needed to build
 the fast decoder from source.
 
-## Read a label
+## Read a code
 
 Run this from the checkout to try the photograph above:
 
@@ -60,7 +60,7 @@ Does it say 9006? yes
 ```
 
 For your own image, change the path, symbol size, center, and square width.
-Most labels have a full left border; leave out `left_bar=False` for those.
+Most codes have a full left border; leave out `left_bar=False` for those.
 
 ## When the image is ambiguous
 
@@ -87,7 +87,7 @@ distinguish answers, but a wrong assumption can favor the wrong one.
   soft evidence, and the decoder's search.
 - [Occlusion and wrong squares](https://dmrs.readthedocs.io/en/latest/occlusion.html): what hidden and misleading evidence do.
 - [Nats](https://dmrs.readthedocs.io/en/latest/nats.html): confidence, margins, and the cost of a search.
-- [Boosts](https://dmrs.readthedocs.io/en/latest/boosts.html): use what you know about the label.
+- [Boosts](https://dmrs.readthedocs.io/en/latest/boosts.html): use what you know about the code.
 - [Benchmarks](https://dmrs.readthedocs.io/en/latest/benchmarks.html): measured time and recovery on synthetic views,
   not guarantees for photographs.
 

@@ -1,8 +1,8 @@
 # Help the reader with what you know
 
-Suppose a bag hides half a label. Several texts may fit the visible squares equally
+Suppose a bag hides half a code. Several texts may fit the visible squares equally
 well. Looking harder at the same photo cannot separate them, but knowing that the
-label contains one to three uppercase letters—or comes from a list of part
+code contains one to three uppercase letters—or comes from a list of part
 numbers—may help.
 
 A **boost** gives an answer credit for fitting what you know. The reader measures
@@ -19,7 +19,7 @@ true, use a boost instead. You can give credit to particular data-byte values wi
 for example when it appears in your list.
 
 Either way, the reader is relying on your assumption. A wrong rule excludes the
-true label altogether; a wrong preference can put another answer ahead of it.
+true text altogether; a wrong preference can put another answer ahead of it.
 A large gap after boosting means the photo **and your assumption** favor that answer,
 not that the photo alone proves it.
 
@@ -32,7 +32,7 @@ answers make the list in the first place.
 
 ## Known bits (a rule)
 
-Suppose a 10×10 label is exactly three uppercase letters. In ASCII mode, uppercase
+Suppose a 10×10 code is exactly three uppercase letters. In ASCII mode, uppercase
 letters `A` to `Z` are bytes 66 to 91, and digit pairs `00` to `99` are bytes 130 to
 229; `sp.data_codewords(text)` gives the bytes for any text. Every letter byte
 starts with the bits `010`. Three letters therefore fix 9 of the 24 data bits,
@@ -63,7 +63,7 @@ check below instead. `known` cannot be combined with a table or `final` yet.
 `table[i, v]` is the boost, in nats, for data byte `i` having value `v`; the total
 is the sum over data bytes. It is a sum of separate byte preferences.[^joint] The
 values are stored data bytes, not characters; `sp.data_codewords(text)` gives them
-for any text. Shorter labels also need padding, so a whole-text check is simpler for
+for any text. Shorter texts also need padding, so a whole-text check is simpler for
 the one-to-three-letter example.
 
 [^joint]: This isn't a joint prior: a per-byte table can't express a preference that
@@ -136,9 +136,9 @@ tables.
 
 ### Does a boost help the right answer win?
 
-Each row decodes 50 views of a digit label twice: without a boost, and with a
+Each row decodes 50 views of a digit code twice: without a boost, and with a
 per-byte table that gives +8 nats to a digit pair, +4 to a single digit, and −10 to
-bytes no label uses. The search tries changing up to two basis bits (order 2) and
+bytes no code uses. The search tries changing up to two basis bits (order 2) and
 keeps only its best answer. Each cell is the share of views whose **top result is
 the right text**. **Rescued** is the share where the boost made the top result right
 when it was wrong without; **spoiled** is the reverse.
@@ -150,14 +150,14 @@ when it was wrong without; **spoiled** is the reverse.
 | 16 | `900690069006900690069006` | 45% | 46% | 100% | 54% | 0% |
 
 A right top result is not an accepted one: no margin or acceptance rule is applied. The boost spoiled
-none here because every label fits the table's assumption; the next table shows what
+none here because every code fits the table's assumption; the next table shows what
 happens when one does not. A boost reorders what the search finds. It does not let
 the search try more flip patterns than the order allows.
 
 ### How large should a boost be?
 
 The same views and table, scaled so a digit pair gets 0 to 3 nats (single digits and
-unused bytes scale with it). The last two rows are letter labels, which the digit
+unused bytes scale with it). The last two rows are letter codes, which the digit
 table is wrong about. Each cell is the share of views whose top result is the right
 text.
 
@@ -169,10 +169,10 @@ text.
 | 10 | `ABC` (wrong table) | 52% | 46% | 26% | 14% | 0% | 0% |
 | 12 | `ABCDE` (wrong table) | 51% | 50% | 48% | 2% | 0% | 0% |
 
-On these views the optimal value appears around 1 nat. By then digit labels have
+On these views the optimal value appears around 1 nat. By then digit codes have
 most of the benefit, and past 2 nats little changes; the 8-nat table above does no
 better than 3. Going higher is offset by the risk of forcing the decoder to see
-numbers where there aren't any. In the 0% entries the letter labels stop resolving:
+numbers where there aren't any. In the 0% entries the letter codes stop resolving:
 the table outweighs what the image says, and the top result becomes an invented,
 mostly-digit text such as `7317F` or `565667O27`. At 1 nat the true letters still
 come out on top in 26% and 48% of views.
@@ -185,7 +185,7 @@ too early.
 
 ### What do known bits save?
 
-The `ABC` label at 10×10, 10 views per row, order 6, 10-nat margin, `limit` 1,000,
+The `ABC` code at 10×10, 10 views per row, order 6, 10-nat margin, `limit` 1,000,
 median of 5 runs per view. Known bits take their true values, three per byte from
 the most significant; 9 known bits is the uppercase-letter rule above. **Capped** is
 the share of views where more answers fit the margin than the list kept.

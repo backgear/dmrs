@@ -38,9 +38,9 @@ class Border:
     def turn_scores(self, samples):
         """Score the same border samples against the pattern turned 0, 1, 2 and 3 quarter turns: shape (4, ...).
 
-        The ring of border positions is the same square whichever way the label is turned, so one set of samples
-        scores all four: only the expected colors move. Entry k is the score if the view shows the label turned by
-        k counter-clockwise quarter turns (as `np.rot90(label, k)` would); straighten that view with
+        The ring of border positions is the same square whichever way the code is turned, so one set of samples
+        scores all four: only the expected colors move. Entry k is the score if the view shows the code turned by
+        k counter-clockwise quarter turns (as `np.rot90(code, k)` would); straighten that view with
         `np.rot90(view, -k)`. Needs the full border (`left_bar=True`): without it the ring is not symmetric.
         """
         if not self.left_bar:

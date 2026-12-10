@@ -1,6 +1,6 @@
 """The short path from a photo to a reading: find the grid, check its border, decode, verify.
 
-A caller usually knows roughly where the label is and how big a module is. `locate` takes that
+A caller usually knows roughly where the code is and how big a module is. `locate` takes that
 estimate and does the rest of the placing: the turn (any angle, including a quarter turn), small
 errors in center and module size, and a report on the border. `Place.decode` returns a `Reading`;
 `Reading.verify` answers "is this the printed text?" with yes, no or cannot tell.
@@ -107,11 +107,11 @@ class Place:
 
     @property
     def degrees(self) -> float:
-        """Degrees the photo was turned to put the label upright (ignoring the quarter turn); positive is counter-clockwise."""
+        """Degrees the photo was turned to put the code upright (ignoring the quarter turn); positive is counter-clockwise."""
         return self._estimate + float(np.degrees(np.arctan2(self._A[1, 0], self._A[0, 0])))
 
     def weights(self) -> np.ndarray:
-        """(size, size) signed log-odds in the label's own orientation: positive white, negative black, zero unknown."""
+        """(size, size) signed log-odds in the code's own orientation: positive white, negative black, zero unknown."""
         n = self.size
         u = np.arange(n) - n / 2 + 0.5
         cols, rows = np.meshgrid(u, u)

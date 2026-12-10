@@ -15,5 +15,5 @@ Verifying <verify>
 Boosts <boosts>
 ```
 
-The [opening example](index.md) runs this sequence on a partly obscured label.
+The [opening example](index.md) runs this sequence on a partly obscured code.
 The [How it Works](how-it-works.md) pages explain the evidence and search behind it.

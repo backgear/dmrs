@@ -13,7 +13,7 @@ including the two-digits-per-byte shortcut.
 
 The left and bottom borders are solid black. The top and right borders alternate
 black and white. Together they supply a known pattern for position, pitch, and
-orientation. They do not tell us what the label says.
+orientation. They do not tell us what the code says.
 
 Inside that border, the 8×8 region holds 64 bits: eight bytes, called **codewords**
 in Data Matrix terminology. Three bytes hold data and five hold Reed-Solomon
@@ -83,7 +83,7 @@ are border and carry no data; at 26×26 it is 100 of 676. A Data Matrix is there
 less data-dense than an idealized code where every module could be spent on bytes,
 but its solid L and alternating edges give position, pitch, and orientation from a
 small, known pattern. That pattern is also what `dmrs` scores to place a grid on a
-covered label.
+covered code.
 
 A larger code can carry more data, but its unconstrained decoder also has more free
 data bits to search.

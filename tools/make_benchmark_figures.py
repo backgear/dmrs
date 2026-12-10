@@ -83,13 +83,13 @@ def chart(title, xlabel, ylabel, xs, series, log=False, ymin=None, ymax=None, xf
 def main():
     out = ROOT / "docs" / "_static"
     L, Wd = wrong(), window()
-    wrong = list(range(7))
-    series = [(f"{c}, margin 10", [max(L[(c, w)][2], 0.01) for w in wrong], (COL[c], None)) for c in COL]
-    series += [("plain, margin 5", [max(L[("plain", w)][1], 0.01) for w in wrong], (COL["plain"], "5 4")),
-               ("plain, margin 2", [max(L[("plain", w)][0], 0.01) for w in wrong], (COL["plain"], "2 3"))]
+    n_wrong = list(range(7))
+    series = [(f"{c}, margin 10", [max(L[(c, w)][2], 0.01) for w in n_wrong], (COL[c], None)) for c in COL]
+    series += [("plain, margin 5", [max(L[("plain", w)][1], 0.01) for w in n_wrong], (COL["plain"], "5 4")),
+               ("plain, margin 2", [max(L[("plain", w)][0], 0.01) for w in n_wrong], (COL["plain"], "2 3"))]
     (out / "bench-time-by-wrong.svg").write_text(chart(
         "Time to answer by wrong modules (10×10, no cover, order 6)", "wrong visible modules", "ms (mean of 100)",
-        wrong, series, log=True, ymin=0.01, ymax=100))
+        n_wrong, series, log=True, ymin=0.01, ymax=100))
     Cv = covers()
     rows = list(range(10))
     pct = lambda v: f"{int(v * 10)}%"

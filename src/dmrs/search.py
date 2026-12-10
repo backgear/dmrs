@@ -1,7 +1,7 @@
 """Find the module grid: try positions near a first guess, keep the one that reads best.
 
 A module is under 1 mm across, and a grid placed a third of a module off
-reads neighbors' halves. The caller's first estimate (from the label's
+reads neighbors' halves. The caller's first estimate (from the code's
 outline, say) is rarely that good. But only on the grid do the modules
 form a valid symbol, so the reading's own evidence says where the grid
 is. Positions are tried nearest first, so a deadline that cuts the

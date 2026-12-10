@@ -262,7 +262,7 @@ def decode(sp, y, max_order=6, margin=10.0, limit=1000, threads=1, *, known=None
     (`Matches.capped`). `margin=None` returns the best `limit` whatever their gap, as `decode_np` does.
 
     `known` maps data-bit indices (0 to 8*nd - 1, codeword-major, most significant bit first) to the value
-    the label fixes there: `{0: 1, 8: 1, 16: 1}` for three digit-pair bytes. The search then runs on the
+    the code fixes there: `{0: 1, 8: 1, 16: 1}` for three digit-pair bytes. The search then runs on the
     code with those bits fixed, which has `8*nd - len(known)` free bits, so the worst case is
     `C(K', <= max_order)` instead of `C(K, <= max_order)` (digit pairs 82,160 instead of 190,051 at 10x10,
     single digits 2,510). A codeword that breaks a known bit cannot be returned. It cannot be combined with

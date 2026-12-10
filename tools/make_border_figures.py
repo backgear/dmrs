@@ -3,7 +3,7 @@
     python tools/make_border_figures.py
 
 Writes docs/_static/border-views.svg and prints what `Border.score` and `search` return for the same views.
-Synthetic 10x10 label, +3.42 white / -2.5 black evidence, zero for hidden modules.
+Synthetic 10x10 code, +3.42 white / -2.5 black evidence, zero for hidden modules.
 """
 import sys
 from pathlib import Path
@@ -43,7 +43,7 @@ def example_a():
 
 def example_b():
     """Nothing hidden, but the grid is placed one module too far right: the border reads the wrong modules."""
-    pad = np.full((14, 14), 3.42)  # white quiet zone around the label
+    pad = np.full((14, 14), 3.42)  # white quiet zone around the code
     pad[2:12, 3:13] = TRUE
     return pad[2:12, 2:12]  # a one-module shift from the true place
 
@@ -92,7 +92,7 @@ def main():
     s.append("</svg>")
     (ROOT / "docs" / "_static" / "border-views.svg").write_text("\n".join(s))
 
-    # search: a canvas with the label placed at (6, 5) modules; module_px = 1, so positions are modules
+    # search: a canvas with the code placed at (6, 5) modules; module_px = 1, so positions are modules
     canvas = np.full((20, 24), 3.42)
     canvas[5:15, 6:16] = example_a_on(canvas)
 

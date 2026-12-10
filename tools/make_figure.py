@@ -58,7 +58,7 @@ def main():
         cv2.line(overlay, (x, round(top)), (x, round(bottom)), red, 1, cv2.LINE_AA)
         cv2.line(overlay, (round(left), yy), (round(right), yy), red, 1, cv2.LINE_AA)
     photo = cv2.addWeighted(overlay, 0.65, image, 0.35, 0)
-    # Show the code and the obstructing foreground, not the whole label.
+    # Show the code and the obstructing foreground, not the whole sticker.
     photo = cv2.resize(photo[:, 50:310], None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
     cell = 34
     grid = np.full((340, 340, 3), 255, np.uint8)

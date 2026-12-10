@@ -6,7 +6,7 @@ it, or leaves the question open. Supplying the expected text does not itself
 count as image evidence.
 
 `verify` returns **"yes"**, **"no"**, or **"cannot tell"**. The third answer is
-necessary: a covered label may be compatible with both the expected text and
+necessary: a covered code may be compatible with both the expected text and
 several alternatives.
 
 ## Verify a placed code
@@ -49,7 +49,7 @@ For an ordinary, unboosted read:
 The expected codeword can be scored directly even when it is absent from the
 list. A "yes" still depends on the grid, the image model, the search order, and
 any restrictions supplied to decoding. It is not a calibrated false-accept
-probability. A mathematically valid answer need not be a correctly placed label.
+probability. A mathematically valid answer need not be a correctly placed code.
 
 With [boosts](boosts.md), ranking also reflects assumptions. The current verifier
 uses raw image regret for its "no" comparison; do not treat an adjusted ranking
@@ -62,16 +62,16 @@ An all-zero grid ties every valid codeword. It cannot answer "yes", but it also
 has no evidence for "no". Random nonzero evidence is different: it will usually
 contradict a particular expected text.
 
-Measured on 100 synthetic digit-pair labels per row (`benchmarks/verify.py`), the
+Measured on 100 synthetic digit-pair codes per row (`benchmarks/verify.py`), the
 rule gave these verdicts. "Digit pairs known" constrains the decoder's free bits;
 it is extra information, not extra observed print.
 
 | View | Plain: yes / no / cannot tell | Digit pairs known |
 | --- | --- | --- |
-| True label, nothing hidden | 100 / 0 / 0 | 100 / 0 / 0 |
-| True label, 30% cover, 1 wrong | 100 / 0 / 0 | 100 / 0 / 0 |
-| True label, 30% cover, 4 wrong | 1 / 0 / 99 | 23 / 0 / 77 |
-| True label, 50% or 70% cover | 0 / 0 / 100 | 0 / 0 / 100 |
+| True text, nothing hidden | 100 / 0 / 0 | 100 / 0 / 0 |
+| True text, 30% cover, 1 wrong | 100 / 0 / 0 | 100 / 0 / 0 |
+| True text, 30% cover, 4 wrong | 1 / 0 / 99 | 23 / 0 / 77 |
+| True text, 50% or 70% cover | 0 / 0 / 100 | 0 / 0 / 100 |
 | Gray, unrelated expected text | 0 / 0 / 100 | 0 / 0 / 100 |
 | Noise, unrelated expected text | 0 / 98–100 / 0–2 | 0 / 98–100 / 0–2 |
 

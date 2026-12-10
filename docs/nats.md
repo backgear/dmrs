@@ -4,7 +4,7 @@
 
 How many bits of information does this contain?
 
-The border is fixed, so it tells us where the grid is, not what the label says.
+The border is fixed, so it tells us where the grid is, not what the code says.
 Inside it, 63 modules are gray: we have no evidence about their colors. Just one,
 the lower-left interior module, is observed black.
 
@@ -26,7 +26,7 @@ one square is black reduces the possibilities from `2^24` to `2^23`.
 Further observations need not each halve the possibilities again. They may
 repeat constraints we already know. Enough independent, correct observations
 can determine all 24 free bits, but there are only 24 bits of payload uncertainty
-to remove—not 64. A known text format or a restricted list of labels changes
+to remove—not 64. A known text format or a restricted list of texts changes
 which possibilities we start with.
 
 ![The left half of the interior of 9006 is observed; the right half is gray and unknown](_static/nats-half-observed.svg)
@@ -49,7 +49,7 @@ squares, so each loses `2 × 3 = 6` nats, giving it about 1/403 of the first
 candidate's likelihood. The fourth disagrees at three and loses 9 nats, about 1/8100.
 They may differ freely in the gray half; we pay no cost for those differences.
 The candidate with data bytes `FF 88 88` is also a valid error-correcting code,
-and the decoder recovers those bytes. They do not form a printable label;
+and the decoder recovers those bytes. They do not form a printable text;
 many applications expect printable characters only. That expectation is an
 extra constraint, not something the observed squares tell us.
 
@@ -130,7 +130,7 @@ to be reconsidered too. The represented odds are only as good as the calibration
 information.** A binary module can reveal at most one bit. Its weight says how
 strongly we prefer one color, not how many independent data bits that color
 encodes. Likewise, summing 64 weights of magnitude 3 gives a possible disagreement
-cost near 192 nats, not 192 nats of independent information in the label.
+cost near 192 nats, not 192 nats of independent information in the code.
 
 ## Compare complete codes
 

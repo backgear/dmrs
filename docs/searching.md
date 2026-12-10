@@ -1,11 +1,11 @@
 # Locating Codes
 
 A barcode reader normally has to find a symbol before it can read it. ZXing-cpp
-is a good first choice for ordinary, unobscured Data Matrix labels; if it finds
+is a good first choice for ordinary, unobscured Data Matrix codes; if it finds
 and reads your codes reliably, you may not need `dmrs`. OpenCV's built-in barcode
 detector does not provide a Data Matrix reader.
 
-The difficult cases here are labels behind bags, shadows, and damaged print.
+The difficult cases here are codes behind bags, shadows, and damaged print.
 ZXing-cpp finds no Data Matrix symbol in the [opening photograph](_static/label-f.png),
 even with error results enabled. That is a measured example, not a claim that
 ZXing only works on ideal images.
@@ -34,10 +34,10 @@ pitch is the width of **one module**. The estimates should be within roughly a
 module and ten percent; those are useful starting scales, not recovery guarantees.
 The image must use OpenCV BGR channel order.
 
-The opening label has an unusually thin left bar, so the example omits it.
+The opening code has an unusually thin left bar, so the example omits it.
 Normally keep `left_bar=True`: losing the solid border loses useful evidence.
 With `left_bar=False`, neither strategy searches quarter turns, so the caller's
-label orientation must already agree with the upright border convention after
+code orientation must already agree with the upright border convention after
 straightening.
 
 ## Two ways to place the grid
@@ -61,7 +61,7 @@ phase_place = dmrs.locate(
 assert phase_place.border.worth_decoding
 ```
 
-For full-border labels, both paths check all four quarter turns.
+For full-border codes, both paths check all four quarter turns.
 `place.turn` records the selected quarter turn, and `place.weights()` returns
 modules in the symbol's own orientation. Neither path currently fits general
 perspective distortion. There is no automatic dense-grid fallback when phase

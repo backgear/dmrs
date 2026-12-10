@@ -78,7 +78,7 @@ modules are not part of that generator matrix; they are used to place the grid.
 
 If two valid complete codes agree on every module with nonzero evidence, the
 image cannot distinguish them. More search can expose the tie but cannot choose
-the truth. A format rule or a list of known labels may help, but those are extra
+the truth. A format rule or a list of known texts may help, but those are extra
 assumptions: see [Boosts](boosts.md).
 
 Likewise, a mathematically valid codeword does not prove that the grid was placed

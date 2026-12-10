@@ -6,7 +6,7 @@ Writes docs/_static/codes-real.svg in the style of docs/_static/covered-label.pn
 left, the module evidence on the right (border as blue crosses, each interior module labeled with the codeword it
 belongs to: d = data, p = parity), orange outline where the module disagrees with the best codeword, hatch for low
 confidence, and a flat tint for modules the image could not judge. The photos are crops of just the code.
-The text the label encodes is not printed.
+The text the code encodes is not printed.
 """
 import base64
 import sys

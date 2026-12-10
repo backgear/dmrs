@@ -1,6 +1,6 @@
 # How it Works
 
-A covered label leaves two different problems: finding the grid, and deciding
+A covered code leaves two different problems: finding the grid, and deciding
 which valid codes fit the evidence at that grid. `dmrs` keeps those decisions
 separate. The fixed border helps place the squares; soft evidence and the error
 correction code help read their contents.

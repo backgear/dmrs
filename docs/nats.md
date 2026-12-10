@@ -104,7 +104,7 @@ We use strengths around **+3 or −3 nats** as a convenient scale for clear modu
 The calibration is heuristic, not a measured error guarantee. Keeping useful
 weights around a few units makes them easier to read than tiny fractions; weak
 samples can still be well below 1.0. The current sampler's
-[endpoints are asymmetric](soft-matching.md#why-white-and-black-have-different-strengths):
+[endpoints are asymmetric](soft-matching-old.md#why-white-and-black-have-different-strengths):
 about +3.42 for white and −2.50 for black.
 
 Every encoded module is scored by the same rule, whether it carries data or

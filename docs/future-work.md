@@ -2,7 +2,7 @@
 
 ## Evaluate the sampling area
 
-The [soft matcher](soft-matching.md) averages pixels near each module's estimated
+The [old soft matcher](soft-matching-old.md) averages pixels near each module's estimated
 center, avoiding edges where a placement error can mix neighboring black and
 white modules into gray. This leaves less image data in each average, but should
 reduce contamination from adjacent modules.

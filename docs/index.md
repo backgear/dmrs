@@ -9,6 +9,11 @@ we know where to put the grid, almost every module still carries some evidence:
 wrong color. A cover looks worse to a detector than to a reader that already knows
 where to look.*
 
+`dmrs` is not (yet) a general Data Matrix library. Use it after a conventional reader
+such as ZXing misses a code where you have good reason to expect one: for example,
+one code per bin in a grid of bins, where you know roughly where each code sits
+and how big its squares are.
+
 `dmrs` reads square, single-region ECC200 symbols from 10×10 to 26×26 that a bag, a
 shadow, or a bad print has damaged. You give it a photo and a rough guess of where
 the code is; it does four jobs, in this order:

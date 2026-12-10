@@ -1,12 +1,67 @@
 # Soft Matching
 
-A blurred square need not be forced to black or white. The sampler returns how
-strongly a patch favors either color, and returns zero when it cannot judge the
-print. This lets the decoder contradict weak evidence cheaply without pretending
-that a cover reveals the modules beneath it.
+A translucent cover can change the brightness and color of every square while
+leaving the printed pattern visible. Judging each square against a paper-white
+threshold can then throw away useful evidence or confidently choose the wrong
+color. The new path looks for the repeated boundaries of the module grid, then
+reads the dark-to-light transitions across those boundaries.
 
-Each module's evidence is a floating-point value, with the same sign convention
-throughout `dmrs`:
+There are two jobs here. **Phase search places the grid. Boundary steps turn
+the image at that grid into evidence.** They can be used together, but selecting
+phase placement alone does not change how module evidence is read. The
+[old local-white method](soft-matching-old.md) remains available as `Maps`.
+
+## Find the rhythm of the grid
+
+Every boundary lies on the same regularly spaced grid, even though the encoded
+text changes which boundaries have visible ink transitions. Sum the vertical
+edge strengths down the image and the horizontal strengths across it. These two
+profiles retain the grid's repeated spacing without first deciding that each
+pixel is black or white.
+
+The phase estimator tests pitches near the caller's guess. At a matching pitch,
+edge peaks repeatedly fall at the same point in a cycle. Their combined strength
+helps choose the pitch; their **phase** tells us where the boundaries fall
+within one module's spacing.
+
+This gives a fractional alignment, not a complete placement. Moving the grid
+by a whole module preserves its phase. The fixed border must still choose which
+whole-module offset fits the code and which quarter turn is upright.
+
+`locate(..., strategy="phase")` crops around the supplied center, estimates the
+orientation, and straightens the image before this search. It scores nearby
+whole-module offsets with the border, then refines position, pitch, and residual
+angle. Full-border codes are checked in all four quarter turns. With
+`left_bar=False`, quarter turns are not searched.
+
+The caller must still supply the symbol size, approximate center, and module
+pitch in pixels. Phase search is a local placement method, not a detector that
+finds every code in a photograph. See [Locating Codes](searching.md) for the
+interface and search bounds.
+
+## Read changes across boundaries
+
+Once the grid is placed, we can measure how brightness changes from one module
+to its neighbor. A rise suggests dark-to-light print; a fall suggests
+light-to-dark print. Measuring the change can preserve evidence where the
+absolute brightness has shifted under tape or shadow.
+
+![Split circles straddle module boundaries, with white facing the brighter side and size indicating transition confidence](_static/steps-arrows.svg)
+
+The white half of each circle faces the brighter neighbor. Larger circles show
+stronger evidence for a transition, with a bounded size range to keep the marks
+legible.
+
+For a simple cover that multiplies paper and ink brightness by the same amount,
+taking the difference of their log brightness cancels that multiplier. Real
+covers can also scatter light and add glare, so this is an approximation.
+Boundary steps measure the color channels separately and combine the useful
+transition direction; a channel that the cover mostly blocks need not dominate
+the result.
+
+A transition relates two squares. The known border anchors their colors, and
+belief propagation carries those relationships inward. The result is a
+floating-point evidence value per module:
 
 | Evidence | Meaning |
 | ---: | --- |
@@ -14,123 +69,88 @@ throughout `dmrs`:
 | Negative | Black is favored |
 | Exactly zero | No evidence for either color |
 
-A small nonzero value is useful. A weight of −0.05 is a weak black hint; the
-evidence is uncertain, but it is not absent. Choosing white loses only 0.05 nats. A wrong-sign weight remains possible;
-soft matching is a model of the image, not ground truth.
+A small nonzero value remains useful. A faint black preference can be
+contradicted cheaply by a better-fitting code. A flat region under an opaque
+cover should contribute no evidence: amplifying its noise would manufacture
+print that the image never showed.
 
-## Compare with nearby paper
+[Boundary Steps](steps.md) explains the transition model, cover-edge rejection,
+and the `contrast` setting in more detail.
 
-The current sampler expects black ink on light paper in an OpenCV **BGR** image.
-Absolute brightness is not enough: ink in a bright patch may be lighter than
-paper in shadow. `Maps` estimates local white, smooths the image, and measures a
-small patch relative to that local white.
+## Use phase placement and step evidence together
 
-It also checks color, local contrast, and changes in illumination. Patches that
-look covered or otherwise unjudgeable contribute zero. These are heuristics:
-a bright colored cover is often rejected, while a paper-colored cover can look
-like valid white print. A dark cover can be mistaken for ink or shadow.
+The two choices are explicit:
 
 ```python
 import cv2
-import numpy as np
-from dmrs.sampling import Maps
+import dmrs
 
-image = cv2.imread("docs/_static/label-f.png")
-maps = Maps(image, module_px=10.5)
-llr = maps.read(np.array([198]), np.array([90]), m=10.71)[0]
-assert -0.063 < llr < -0.061
+image = cv2.imread("tests/fixtures/images/blue-tape.png")
+place = dmrs.locate(
+    image, size=18, center=(92, 89), module_px=8.7,
+    maps={"white_span": 9, "chroma_max": 28.0},
+    strategy="phase",
+)
+weights = place.weights(evidence="steps", contrast=2.0)
+reading = place.decode(evidence="steps", contrast=2.0, max_order=3)
+assert weights.shape == (18, 18)
+print(reading.unique, reading.text)
 ```
 
-That patch barely favors black. Its value is not a measured error probability;
-the conversion from contrast to evidence still needs calibration on more photos.
+The current defaults are still `strategy="grid"` and `evidence="maps"`.
+`strategy="phase"` changes placement; `evidence="steps"` changes the observations
+passed to decoding. Placement still uses the prepared `Maps` evidence to score
+the fixed border. Thus this path avoids brightness thresholding for its phase
+estimate and can use transitions for decoding, while retaining the existing
+border judge and separate rejection tests.
 
-## Why white and black have different strengths
+![Sampled Maps evidence beside inferred Steps evidence, with both border rings hatched](_static/steps-evidence.svg)
 
-Stray specks, dirt, and extra ink tend to be dark. They can make white paper
-look black without telling us anything about the intended module. A dark patch
-therefore deserves a little less trust than an equally clear white patch.
-Black print can also be lost through fading or glare; the model allows that,
-but gives the two kinds of mistake different weights.
+Both border rings are hatched to focus the comparison on the interior modules.
+The border pattern is supplied to the Steps model; the hatching makes no claim
+that every border module was observed. Interior Steps shades combine the measured
+transitions with that border through belief propagation. Interior Maps shades
+show sampled values.
 
-The current conversion assumes an **8% probability of observing black where
-white was printed** and a **3% probability of observing white where black was
-printed**. These are dimensionless probabilities, not nats. Taking log-likelihood
-ratios gives endpoints of about **+3.42 nats for white** and **−2.50 nats for black**. Thus contradicting
-the strongest black observation costs less than contradicting the strongest
-white observation. An ambiguous input halfway between black and white still
-maps to zero.
+On this fixture's 256 encoded interior modules, with decoding at order 3 and a
+10-nat margin:
 
-These are heuristic defaults, not measured error rates. Your images may differ,
-but we haven't needed to revisit them yet.
+| Evidence | Agree | Unknown | Wrong | Truth first | Candidates |
+| --- | ---: | ---: | ---: | --- | --- |
+| Maps (tuned) | 158 | 98 | 0 | Yes | 1000 (capped) |
+| Steps (contrast 2) | 220 | 35 | 1 | Yes | 1 |
 
-## Prepare once, sample many grids
+The true text ranks first in both lists, but only Steps returns it uniquely.
+This is one example, not a guarantee for other covers.
+[Phase Soft Match](phase-soft-match.md) records the evidence-only tests and their
+failure cases.
 
-Trying hundreds of nearby grids should not repeat all the image processing.
-`Maps` stores integral images for normalized brightness and rejection masks.
-A patch average then takes four lookups per map. The cost is preparation time
-and memory before the first candidate can be scored.
+## Placement still matters
 
-`Maps` has a nominal module pitch (`m`, in pixels) but no symbol size. Reuse it for different
-layouts on the same image:
+A phase estimate can align boundaries more closely than a coarse position grid,
+but clutter, cover edges, and blur can supply the wrong periodic pattern.
+Coherence measures edge alignment; it does not establish that a valid or readable
+code is present. There is no automatic dense-grid fallback.
 
-```python
-from dmrs.sampling import soft_sampler
+Boundary steps also need an accurate grid. With a misplaced boundary, samples
+can drift into the same module and lose the transition, or pick up the cover's
+edge instead. Opaque covers can leave noise that looks like a transition. The
+`contrast` gate trades coverage for caution, and neighboring evidence values
+remain correlated because they share boundaries.
 
-sample10 = soft_sampler(image, 10.5, size=10, maps=maps)
-sample12 = soft_sampler(image, 10.5, size=12, maps=maps)
-weights = sample10(164, 99, 1.0)
-assert weights.shape == (10, 10)
-```
-
-To judge a module, the sampler averages pixels near its estimated center and
-avoids the edges. A slightly misaligned grid can put neighboring black and white
-modules in the same average, making both look gray. Sampling nearer the center
-leaves some room for that error; the [real-world examples below](#inspect-the-evidence-not-just-the-signs)
-show how placement affects the evidence. This choice of sampling area
-[hasn't been evaluated separately](future-work.md#evaluate-the-sampling-area).
-
-The initial module pitch also sets how far `Maps` looks for nearby paper white
-and contrast. Changing `m` later changes the size of the square being averaged,
-but those prepared white and contrast estimates stay the same until maps are
-rebuilt.
-
-During `locate`, trial grids move the module centers and change their spacing,
-while the size of the pixel square being averaged stays fixed, based on the
-initial pitch. The prepared maps still describe image pixels; they haven't been
-split into a module grid. Each trial can therefore shift the sample centers to
-align with the image at pixel resolution.
-
-## Inspect the evidence, not just the signs
-
-![Marginal sampled modules from the opening photograph](_static/soft-closeups.png)
-
-These closeups show faint ink, transitions, and foreground that can mislead the
-sampler, especially when the grid is misaligned—a more common problem in oblique
-or obstructed views.
-The [phase benchmark investigation](phase-benchmark.md) follows one top-border
-dot whose evidence changes from −0.070 to +0.040 after a small placement shift.
-Calling it "wrong" counts the sign correctly but hides how marginal it was.
-
-For display, invert the represented log-odds:
-
-```python
-p_black = np.exp(-np.logaddexp(0.0, weights))
-assert np.isfinite(p_black).all()
-```
-
-This is the probability represented by the sampled weights under the model,
-not a new module posterior inferred from error correction. Keep sampled evidence
-separate from a hard decoded symbol. [Locating Codes](searching.md) uses the
-fixed border to choose the grid; [LLR Regret](llr-regret.md) uses its evidence to
-compare complete valid answers.
+Keep the border report, sampled weights, and decoded alternatives separate.
+Phase chooses where to look; the evidence describes what remains visible;
+[LLR Regret](llr-regret.md) compares complete valid codes. None of those stages
+can recover certainty that the image does not supply.
 
 ## Further reading
 
-G. David Forney, Jr., [“Generalized minimum distance decoding”](https://doi.org/10.1109/TIT.1966.1053873),
-*IEEE Transactions on Information Theory*, 12(2), 125–131 (1966).
+Liying Lang and Xiaofang Zhang,
+[“Identification of Traceability Barcode Based on Phase Correlation Algorithm”](https://doi.org/10.1007/978-1-4419-0213-9_22)
+(2009), pp. 1721–1727.
 
-This short foundational paper shows how to use confidence in received symbols
-rather than giving every hard black/white decision equal trust. It develops a
-weighted distance and a decoding method that uses reliability information.
-It provides the coding-theory motivation for keeping soft evidence; our local
-white estimates, cover rejection, and pixel sampling are separate image heuristics.
+This paper applies Fourier phase correlation to barcode identification, including
+rotation and partial damage. Its image-registration approach is related to the
+use of phase for alignment here. Our periodic-grid estimator and boundary-step
+evidence are separate methods; this reference does not establish their accuracy
+or calibrate their weights.

@@ -78,4 +78,5 @@ python tools/make_cover_figures.py      # redraw the cover and margin figures (r
 :hidden:
 
 phase-benchmark
+phase-soft-match
 ```

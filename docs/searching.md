@@ -43,7 +43,7 @@ straightening.
 ## Two ways to place the grid
 
 Both strategies crop around the estimate, estimate orientation, straighten the
-crop, and prepare the same [sampling maps](soft-matching.md). The fixed border
+crop, and prepare the same [sampling maps](soft-matching-old.md). The fixed border
 chooses placement—not whichever decoded text happens to win at many positions.
 
 | Strategy | How it searches | Remaining cost or risk |

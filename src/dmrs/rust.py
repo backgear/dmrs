@@ -14,4 +14,6 @@ from ._native import (  # noqa: F401
     regret_decode,
     regret_locate,
     separable_filter,
+    step_border,
+    step_evidence,
 )

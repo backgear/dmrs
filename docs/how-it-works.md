@@ -14,6 +14,7 @@ These pages follow the information from the printed symbol to the decoder:
 DM Codes <dm-codes>
 Nats <nats>
 Soft Matching <soft-matching>
+Boundary Steps <steps>
 Occlusion <occlusion>
 LLR Regret <llr-regret>
 Reed-Solomon <reed-solomon>

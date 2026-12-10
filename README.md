@@ -14,6 +14,24 @@ in the photo, but enough evidence remains to read it once the grid is placed.
 It needs a rough location and square size in pixels; it is not a general barcode
 detector that finds every code in an arbitrary photograph.
 
+This is not (yet) a general Data Matrix library. Use it after a conventional reader
+such as ZXing misses a code where you have good reason to expect one: for example,
+one code per bin in a grid of bins, where you know roughly where each code sits
+and how big its squares are.
+
+## Features
+
+| Feature | Status |
+| --- | --- |
+| Rotation | Works at any angle. The turn is estimated from the image, modulo a quarter turn, and the fixed border settles which quarter. Both locate strategies read a test code at every angle tried from 30° to 45° and at −40° and −45°, in all four quarter turns. |
+| Covers and damage | Hidden modules are unknown, not guessed. The decoder lists every text the visible squares allow and says when more than one fits. |
+| Translucent covers, shadows, faint print | `evidence="steps"` reads dark-light transitions across module boundaries instead of judging each module against local white. See [Boundary Steps](https://dmrs.readthedocs.io/en/latest/steps.html). |
+| Known format or candidate texts | Boosts and known bits narrow the search. |
+| Location and scale estimates | The center you give should be within about 1.5 modules and the module size within 5–10%. On one photo of 10×10 codes, rectified to remove the camera angle, the default grid search read every readable code at module sizes from 0.95× to 1.10× the true size. It read most of them up to 1.5 modules off center and none beyond 3. `strategy="phase"` is about 10× faster but less forgiving on that photo; it missed some codes even from an exact estimate. |
+| Skew | `strategy="affine"` fits a sheared and squashed grid, for codes photographed at an angle, and chooses among the best fits by boundary steps. On one photo of 13 codes at 5–9 pixels per module, sheared 5–25° and squashed to about 0.7, it read every code from a hand-placed center and module size, where the other strategies read 5. It reaches about 2.5 modules and 0.8–1.25× the module size, and takes about 2 s on one thread (0.35 s on eight). The default strategies still model a turned square: they tolerated about 5° of shear. |
+| Several codes in one photo | Locate each code from its own estimate. The search looks only about a dozen modules around the center you give, and in testing it never returned a neighboring code's text, even with codes about 40 modules apart. An estimate far from any code decodes nothing, rather than reading the nearest one. |
+| Rectangular, multi-region (32×32 and up), or non-ECC200 symbols | Not supported. |
+
 ## Install
 
 From a checkout, with Python 3.11 or later and a Rust toolchain:

@@ -36,11 +36,14 @@ class BorderReport:
     gray: int
     wrong: int
     margin: float
+    bar: float = 0.0
 
     @property
     def worth_decoding(self) -> bool:
-        """A positive score is the suggested bar for spending a decode ([border page](border.md))."""
-        return self.score > 0
+        """Whether the score clears `bar`, the suggested bar for spending a decode ([border page](border.md)):
+        zero for the `Maps` border score, and for `strategy="affine"` an average vote per boundary (see
+        `dmrs.steps.border_bar`)."""
+        return self.score > self.bar
 
 
 @dataclass(frozen=True)
@@ -88,9 +91,10 @@ class Place:
     """A grid placed on a photo, with its border report. Made by `locate`."""
 
     def __init__(self, maps, size: int, A: np.ndarray, turn: int, border: BorderReport, offset: tuple[int, int],
-                 rot: np.ndarray, estimate: float):
+                 rot: np.ndarray, estimate: float, crop: np.ndarray | None = None, chroma_max: float | None = None):
         self._maps, self.size, self._A, self.turn, self.border = maps, size, A, turn, border
         self._offset, self._rot, self._estimate = offset, rot, estimate
+        self._crop, self._chroma_max = crop, chroma_max
 
     @property
     def center(self) -> tuple[float, float]:
@@ -110,8 +114,19 @@ class Place:
         """Degrees the photo was turned to put the code upright (ignoring the quarter turn); positive is counter-clockwise."""
         return self._estimate + float(np.degrees(np.arctan2(self._A[1, 0], self._A[0, 0])))
 
-    def weights(self) -> np.ndarray:
-        """(size, size) signed log-odds in the code's own orientation: positive white, negative black, zero unknown."""
+    def weights(self, evidence: str = "maps", contrast: float = 2.0) -> np.ndarray:
+        """(size, size) signed log-odds in the code's own orientation: positive white, negative black, zero unknown.
+
+        `evidence="maps"` judges each module against its local white (`dmrs.sampling.Maps`). `evidence="steps"`
+        reads the dark-light transitions across module boundaries instead (`dmrs.steps`): slower, but it reads
+        through translucent covers, shadows and faint print where `Maps` sets modules aside. It needs an
+        accurate grid. `contrast` is how many noise widths the local transitions must stand above flat
+        boundaries before steps there count; it applies only to steps.
+        """
+        if evidence == "steps":
+            return self._step_weights(contrast)
+        if evidence != "maps":
+            raise ValueError("evidence must be 'maps' or 'steps'")
         n = self.size
         u = np.arange(n) - n / 2 + 0.5
         cols, rows = np.meshgrid(u, u)
@@ -121,12 +136,23 @@ class Place:
         grid = self._maps.read(x, y, self.module_px)
         return np.rot90(grid, -self.turn)
 
-    def decode(self, **options) -> Reading:
-        """Decode this place. `options` go to `dmrs.regret.decode` (margin, max_order, known, ...)."""
+    def _step_weights(self, contrast: float) -> np.ndarray:
+        from .steps import CHROMA_MAX, step_weights
+
+        if self._crop is None:
+            raise ValueError("this place has no image to read steps from")
+        border = np.rot90(spec(self.size).border(), self.turn)  # the pattern as it lies on the grid
+        chroma = CHROMA_MAX if self._chroma_max is None else self._chroma_max
+        grid = step_weights(self._crop, self._A, self.size, border, contrast=contrast, chroma_max=chroma)
+        return np.rot90(grid, -self.turn)
+
+    def decode(self, evidence: str = "maps", contrast: float = 2.0, **options) -> Reading:
+        """Decode this place. `evidence` and `contrast` choose the module evidence (see `weights`); the other
+        `options` go to `dmrs.regret.decode` (margin, max_order, known, ...)."""
         from .regret import decode, llr_of
 
         sp = spec(self.size)
-        y = llr_of(sp, np.ascontiguousarray(self.weights()))
+        y = llr_of(sp, np.ascontiguousarray(self.weights(evidence, contrast)))
         matches, examined = decode(sp, y, **options)
         return Reading(sp, matches, examined, y)
 
@@ -137,7 +163,7 @@ class Place:
 
 def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px: float, *,
            left_bar: bool = True, maps: dict | None = None, deadline: float | None = None,
-           strategy: str = "grid") -> Place:
+           strategy: str = "grid", search: dict | None = None) -> Place:
     """Place a `size`×`size` grid on `image` (BGR) near `center` (x, y pixels) with modules about `module_px` wide.
 
     The estimates need only be good to about a module and ten percent. The turn is found from the image
@@ -148,6 +174,12 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     once it passes (at least one batch always runs). `strategy="phase"` uses native
     edge-phase placement after straightening instead of the default dense grid.
     It searches whole-module offsets, then refines position, pitch and residual turn.
+
+    `strategy="affine"` fits a full affine grid, for codes seen at an angle (sheared or squashed), and
+    re-ranks the best distinct grids by boundary steps; see `dmrs.affine`. `search` passes its options
+    (`reach`, `degrees`, `scales`, `aspects`, `shears`, `starts`, `keep`, `threads`). Its border score and
+    margin are in boundary-step nats, which run larger than the other strategies' (tens for a clear code).
+    It ignores `deadline`.
     """
     import cv2
 
@@ -157,11 +189,19 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     from .sampling import Maps
 
     spec(size)
-    if strategy not in ("grid", "phase"):
-        raise ValueError("strategy must be 'grid' or 'phase'")
+    if strategy not in ("grid", "phase", "affine"):
+        raise ValueError("strategy must be 'grid', 'phase' or 'affine'")
+    if search is not None and strategy != "affine":
+        raise ValueError("search options apply only to strategy='affine'")
     if not np.isfinite([*center, module_px]).all() or module_px <= 0:
         raise ValueError("center and module_px must be finite, module_px positive")
-    half = int(np.ceil((size / 2 + REACH + 4) * module_px * 1.1))
+    if strategy == "affine":
+        from . import affine
+
+        reach = (search or {}).get("reach", affine.REACH)
+        half = int(np.ceil((size / 2 * 1.6 + reach + 4) * module_px * 1.1))
+    else:
+        half = int(np.ceil((size / 2 + REACH + 4) * module_px * 1.1))
     cx, cy = center
     x0, y0 = int(round(cx)) - half, int(round(cy)) - half
     padded = cv2.copyMakeBorder(image, half, half, half, half, cv2.BORDER_REPLICATE)
@@ -174,6 +214,9 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     scan = BorderScan(crop, module_px, size, left_bar=left_bar, maps=mp)
     lx, ly = rot @ np.array([cx - x0, cy - y0, 1.0])
     best, seen_x, seen_y, seen_s = None, [], [], []
+    if strategy == "affine":
+        return _affine_place(crop, mp, scan, size, (lx, ly), left_bar, search or {}, (x0, y0), rot, est,
+                             (maps or {}).get("chroma_max"))
     if strategy == "phase":
         from .phase import phases
 
@@ -213,10 +256,33 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     far = np.hypot(np.concatenate(seen_x) - A[0, 2], np.concatenate(seen_y) - A[1, 2]) >= module_px
     runner = float(np.concatenate(seen_s)[far].max()) if far.any() else -np.inf
     margin = float(score - runner) if np.isfinite(runner) else float("inf")
+    report = _report(scan, size, A, turn, left_bar, score, margin)
+    return Place(mp, size, A, turn, report, (x0, y0), rot, est, crop, (maps or {}).get("chroma_max"))
+
+
+def _report(scan, size, A, turn, left_bar, score, margin, bar=0.0) -> BorderReport:
+    """Count the border modules that agree, are gray, or contradict at A, and wrap the scores."""
     samples = scan.samples_affine(A)[0]
     expect = np.rot90(spec(size).border(), turn)[scan.border.rows, scan.border.cols] if left_bar else scan.border.black
     seen = samples != 0
     agree = int((seen & ((samples < 0) == expect)).sum())
     wrong = int((seen & ((samples < 0) != expect)).sum())
-    report = BorderReport(float(score), agree, int((~seen).sum()), wrong, margin)
-    return Place(mp, size, A, turn, report, (x0, y0), rot, est)
+    return BorderReport(float(score), agree, int((~seen).sum()), wrong, float(margin), float(bar))
+
+
+def _affine_place(crop, mp, scan, size, center, left_bar, search, offset, rot, est, chroma_max) -> Place:
+    """strategy="affine": Maps-border affine search, then the best distinct grids re-ranked by steps."""
+    from .affine import affine_places
+    from .steps import border_bar, border_scores
+
+    found = affine_places(mp, size, center, left_bar=left_bar, **search)
+    A = np.array([a for _, _, a in found])
+    steps = border_scores(crop, A, size, left_bar=left_bar)  # (4, K)
+    turn = np.argmax(steps, axis=0)
+    best = steps[turn, np.arange(len(found))]
+    j = int(np.argmax(best))
+    # margin: over the best grid whose center is at least a module away
+    far = np.hypot(A[:, 0, 2] - A[j, 0, 2], A[:, 1, 2] - A[j, 1, 2]) >= mp.module_px
+    margin = float(best[j] - best[far].max()) if far.any() else float("inf")
+    report = _report(scan, size, A[j], int(turn[j]), left_bar, best[j], margin, border_bar(size, left_bar))
+    return Place(mp, size, A[j], int(turn[j]), report, offset, rot, est, crop, chroma_max)

@@ -31,6 +31,17 @@ Most bytes sit in an L-shaped block of eight modules, the "utah" shape: a row of
 over two rows of three. A byte that runs off one edge of the region wraps to the
 opposite edge, so d0, d2, p0, and p3 above are each split in two.
 
+For comparison, here is the smallest QR code, version 1 at level M, drawn with the
+same module size. It is 21 modules on a side instead of 10, so it covers about 4.4
+times the area when both are printed with the same module pitch. It also holds more:
+16 data and 10 parity bytes against 3 and 5. Much of the rest goes to the three
+finder squares, the timing lines, and the format bits.
+
+![Codeword placement in a 21×21 version 1 QR code, at the same module size](_static/placement-qr-21x21.svg)
+
+The figures omit the blank margin a printed symbol needs: one module on each side for
+Data Matrix and four for QR. With margins the squares are 12 and 29 modules wide.
+
 ## Encoding
 
 ```python

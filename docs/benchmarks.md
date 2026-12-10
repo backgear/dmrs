@@ -19,19 +19,19 @@ reaches further as wrong modules are added, and in a plain 10×10 symbol it cove
 by four or five wrong modules. A smaller margin or a known-digits code moves the
 whole curve down. The table behind the figure is on [nats and margin](nats.md).
 
-The worst case is every pattern at about 0.34 µs, and sets the ceiling per order
-(`benchmarks/native_worst.py`, `logs/native_worst.md`, slowest of 50 views of nine
+The worst case is every pattern at about 0.33 µs, and sets the ceiling per order
+(`benchmarks/native_worst.py`, `logs/native_worst.md`, slowest of 50 views of seven
 kinds):
 
 | Code | Order 4 | Order 5 | Order 6 | Patterns at 6 |
 | --- | ---: | ---: | ---: | ---: |
-| Plain (K = 24) | 3.4 ms | 17.4 ms | 66.7 ms | 190,051 |
-| Digit pairs (K′ = 21) | 1.9 ms | 8.6 ms | 28.7 ms | 82,160 |
-| Digits (K′ = 12) | 0.2 ms | 0.6 ms | 0.8 ms | 2,510 |
+| Plain (K = 24) | 3.5 ms | 16.3 ms | 62.9 ms | 190,051 |
+| Digit pairs (K′ = 21) | 2.1 ms | 8.6 ms | 29.5 ms | 82,160 |
+| Digits (K′ = 12) | 0.3 ms | 0.5 ms | 0.8 ms | 2,510 |
 
 The views that reach the full count are real evidence with no cover, a light cover
 and four wrong, all-equal reliabilities, and all-unseen. Only cover of 50% and more
-prunes: a plain 10×10 then scores about 2,000 patterns (0.7 ms), and at 70% about 250.
+prunes: a plain 10×10 then scores about 2,000 patterns (0.6 ms), and at 70% about 250.
 Before the one-pass search, an order-by-order escalation scored the same patterns and
 ran 2 to 4% slower with no time limit; it was removed.
 

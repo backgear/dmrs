@@ -130,8 +130,8 @@ for white and −2.5 for black, then corrupted. **Corrupted** is the share of mo
 damaged, a mix of two things: whole rows hidden from the top (zero evidence) and a few
 visible modules flipped to the wrong color. `scene` in `benchmarks/boost.py` and
 `benchmarks/boost_bounds.py` give the exact mix for each row. There is no image
-preparation. Times are decoding alone, on one thread, measured on a 12-core
-workstation rather than an idle benchmark machine. Those two scripts regenerate the
+preparation. Times are decoding alone, on one thread, measured on z0 (an idle
+Xeon E5-2650 v2). Those two scripts regenerate the
 tables.
 
 ### Does a boost help the right answer win?
@@ -192,18 +192,18 @@ the share of views where more answers fit the margin than the list kept.
 
 | Corrupted | Known bits | Free bits | **Median ms** | Patterns examined | Capped | Top right |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 51% | 0 | 24 | **5.24** | 8562 | 0% | 100% |
-| 51% | 3 | 21 | **2.08** | 4600 | 0% | 100% |
-| 51% | 6 | 18 | **0.83** | 1904 | 0% | 100% |
-| 51% | 9 | 15 | **0.38** | 786 | 0% | 100% |
-| 51% | 12 | 12 | **0.22** | 344 | 0% | 100% |
-| 51% | 15 | 9 | **0.14** | 130 | 0% | 100% |
-| 61% | 0 | 24 | **7.90** | 2446 | 100% | 0% |
-| 61% | 3 | 21 | **7.63** | 3542 | 70% | 10% |
-| 61% | 6 | 18 | **4.11** | 2934 | 0% | 30% |
-| 61% | 9 | 15 | **1.22** | 1317 | 0% | 80% |
+| 51% | 0 | 24 | **3.91** | 8562 | 0% | 100% |
+| 51% | 3 | 21 | **1.80** | 4600 | 0% | 100% |
+| 51% | 6 | 18 | **0.73** | 1904 | 0% | 100% |
+| 51% | 9 | 15 | **0.34** | 786 | 0% | 100% |
+| 51% | 12 | 12 | **0.20** | 344 | 0% | 100% |
+| 51% | 15 | 9 | **0.13** | 130 | 0% | 100% |
+| 61% | 0 | 24 | **6.72** | 2446 | 100% | 0% |
+| 61% | 3 | 21 | **7.25** | 3542 | 70% | 10% |
+| 61% | 6 | 18 | **3.71** | 2934 | 0% | 30% |
+| 61% | 9 | 15 | **1.17** | 1317 | 0% | 80% |
 | 61% | 12 | 12 | **0.40** | 500 | 0% | 100% |
-| 61% | 15 | 9 | **0.17** | 151 | 0% | 100% |
+| 61% | 15 | 9 | **0.18** | 151 | 0% | 100% |
 
 At 51% corrupted, every three known bits roughly halve the time. At 61%, the
 unconstrained search fills its list in every view and its top result is never right;
@@ -219,15 +219,15 @@ order 6, 10-nat margin. Without a bound: one run per view. With a bound: median 
 
 | Corrupted | Seed | **Without (ms)** | Bound 128 (ms) | Bound 32 (ms) | **Bound 8 (ms)** |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 31% | 0 | **32020.8** | 146.8 | 141.8 | **71.8** |
-| 31% | 1 | **31785.9** | 147.0 | 138.9 | **30.3** |
-| 31% | 2 | **31318.6** | 153.1 | 146.3 | **66.9** |
-| 51% | 0 | **24962.4** | 107.9 | 105.8 | **98.5** |
-| 51% | 1 | **24370.6** | 107.8 | 106.8 | **108.7** |
-| 51% | 2 | **24296.6** | 107.1 | 105.9 | **98.8** |
+| 31% | 0 | **28170.1** | 145.9 | 142.7 | **65.7** |
+| 31% | 1 | **27930.6** | 146.2 | 139.8 | **30.1** |
+| 31% | 2 | **27918.7** | 146.6 | 143.0 | **65.8** |
+| 51% | 0 | **23482.3** | 107.3 | 106.9 | **98.8** |
+| 51% | 1 | **23357.1** | 106.7 | 107.2 | **101.1** |
+| 51% | 2 | **23383.5** | 107.2 | 107.2 | **98.2** |
 
 Without a bound, the decoder calls `final` in Python on all 190,051 patterns the
-order allows, which takes 24 to 32 seconds. A bound equal to what `final` really
-returns (8) is 220 to 1,050 times faster. A larger bound is still correct but widens
+order allows, which takes 23 to 28 seconds. A bound equal to what `final` really
+returns (8) is 230 to 930 times faster. A larger bound is still correct but widens
 the window: 32 or 128 costs 2 to 5 times the tight bound at 31% corrupted, and about
 the same at 51%. Declare the smallest bound that is true.

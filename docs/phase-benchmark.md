@@ -1,15 +1,16 @@
 # Phase placement benchmark
 
 Native phase placement reduces the work needed to turn a rough center and pitch
-into a `Place`. On this machine it takes about 14–19 ms for most 10×10 cases,
-versus 105–129 ms for the default `locate` grid search. Both paths include
+into a `Place`. On z0 it takes about 11–15 ms for most 10×10 cases,
+versus 82–92 ms for the default `locate` grid search. Both paths include
 cropping, orientation estimation, straightening, sampling-map preparation,
 quarter-turn selection, and the border report. Neither timing includes decoding.
 
 ## Method
 
-Measurements use a release Rust build, CPython 3.15, and an Intel Xeon E5-1650
-at 3.20 GHz. OpenCV uses one thread. There are 30 matched synthetic images per
+Measurements use a release Rust build, CPython 3.15.2, and z0, an idle Intel
+Xeon E5-2650 v2 at 2.60 GHz, with the process pinned to one core. OpenCV uses one
+thread. There are 30 matched synthetic images per
 case, seeded 0 through 29, with execution order alternating between strategies.
 Images are VGA, with random four-digit symbols, subpixel centers, blur, and
 pixel noise. Unless specified otherwise, symbols are 10×10 at 10 px/module.
@@ -33,22 +34,22 @@ Times below are medians, in milliseconds. Grid means the unchanged default
 
 | Case | Phase ms | Grid ms | Speedup | Phase hits | Grid hits |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Clean | 13.96 | 107.25 | 7.7× | 30/30 | 30/30 |
-| Blur, 2 px | 14.24 | 105.18 | 7.4× | 30/30 | 30/30 |
-| Pixel noise, standard deviation 20 | 15.62 | 117.56 | 7.5× | 30/30 | 30/30 |
-| Two covered rows | 15.20 | 111.59 | 7.3× | 30/30 | 29/30 |
-| Four covered rows | 14.92 | 112.94 | 7.6× | 30/30 | 28/30 |
-| Seven covered rows | 15.32 | 112.12 | 7.3× | 30/30 | 12/30 |
-| Pitch estimate +5% | 17.91 | 129.24 | 7.2× | 30/30 | 30/30 |
-| Pitch estimate +10% | 19.29 | 121.21 | 6.3× | 30/30 | 30/30 |
-| Pitch estimate −10% | 14.39 | 123.03 | 8.5× | 30/30 | 30/30 |
-| Rotation 5° | 15.06 | 113.92 | 7.6× | 30/30 | 30/30 |
-| Rotation 10° | 15.06 | 112.70 | 7.5× | 30/30 | 30/30 |
-| Rotation 20° | 16.63 | 126.48 | 7.6× | 30/30 | 27/30 |
-| Quarter turn | 16.73 | 123.90 | 7.4× | 30/30 | 30/30 |
-| Crossing-line clutter | 17.12 | 129.48 | 7.6× | 30/30 | 29/30 |
-| Small modules, 4 px | 6.37 | 118.79 | 18.6× | 28/30 | 12/30 |
-| 16×16 symbol | 26.54 | 207.49 | 7.8× | 30/30 | 30/30 |
+| Clean | 12.96 | 90.63 | 7.0× | 30/30 | 30/30 |
+| Blur, 2 px | 12.86 | 90.70 | 7.1× | 30/30 | 30/30 |
+| Pixel noise, standard deviation 20 | 12.66 | 89.06 | 7.0× | 30/30 | 30/30 |
+| Two covered rows | 12.49 | 86.24 | 6.9× | 30/30 | 29/30 |
+| Four covered rows | 12.15 | 83.90 | 6.9× | 30/30 | 28/30 |
+| Seven covered rows | 11.89 | 81.84 | 6.9× | 30/30 | 12/30 |
+| Pitch estimate +5% | 14.20 | 91.40 | 6.4× | 30/30 | 30/30 |
+| Pitch estimate +10% | 15.23 | 91.73 | 6.0× | 30/30 | 30/30 |
+| Pitch estimate −10% | 11.07 | 89.84 | 8.1× | 30/30 | 30/30 |
+| Rotation 5° | 13.06 | 90.63 | 6.9× | 30/30 | 30/30 |
+| Rotation 10° | 12.90 | 90.37 | 7.0× | 30/30 | 30/30 |
+| Rotation 20° | 12.71 | 90.61 | 7.1× | 30/30 | 27/30 |
+| Quarter turn | 13.20 | 90.75 | 6.9× | 30/30 | 30/30 |
+| Crossing-line clutter | 12.95 | 91.97 | 7.1× | 30/30 | 29/30 |
+| Small modules, 4 px | 4.80 | 83.50 | 17.4× | 28/30 | 12/30 |
+| 16×16 symbol | 20.06 | 143.98 | 7.2× | 30/30 | 30/30 |
 
 For clean images, median center error was 0.030 module for phase and 0.066 for
 grid. Median pitch error was 0.28% for phase and zero for grid, whose scale
@@ -67,10 +68,10 @@ pitch estimate 10.5 px, 30 alternating runs gave:
 
 | Strategy | Median ms | Center | Pitch | Border agree / gray / wrong | Score |
 | --- | ---: | --- | ---: | --- | ---: |
-| Phase | 16.89 | (162.11, 96.62) | 10.705 | 27 / 8 / 1 | 14.86 |
-| Grid | 120.84 | (162.44, 95.15) | 10.920 | 28 / 8 / 0 | 14.63 |
+| Phase | 12.83 | (162.11, 96.62) | 10.705 | 27 / 8 / 1 | 14.86 |
+| Grid | 88.32 | (162.44, 95.15) | 10.920 | 28 / 8 / 0 | 14.63 |
 
-Phase is 7.2× faster here, but the slightly higher score does not establish a
+Phase is 6.9× faster here, but the slightly higher score does not establish a
 better placement: it has one wrong border module where grid has none. There is
 no ground-truth grid for this photo, and this comparison does not measure decode
 success.

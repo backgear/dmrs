@@ -1,10 +1,10 @@
-"""Rust order 5 and 6 on the plain (K=24), digits (K'=12) and pairs (K'=21) codes, and the slowest
+"""Rust order 4, 5 and 6 on the plain (K=24), digits (K'=12) and pairs (K'=21) codes, and the slowest
 views we can build. Run on z0.
 
     python benchmarks/native_worst.py [--views 100]
 
 Each family is run for `views` views; the table shows mean and slowest ms, and patterns scored, for
-order 5 and 6. The cost of an order is at most C(K', <= order) patterns, so the worst case is a view
+order 4, 5 and 6. The cost of an order is at most C(K', <= order) patterns, so the worst case is a view
 where the cost bound prunes nothing: families 'zeros' (every module unseen) and 'equal' (every |y|
 the same, so every pattern of n flips costs n) are built for that.
 """
@@ -54,12 +54,12 @@ def run(Gm, y, order):
 
 
 fams = ["clean", "cover 0.3", "cover 0.5", "cover 0.7", "noise", "equal", "zeros"]
-print(f"{'code':7}{'family':11}" + "".join(f"  o{o}: mean / max ms   patterns (of full)" for o in (5, 6)))
+print(f"{'code':7}{'family':11}" + "".join(f"  o{o}: mean / max ms   patterns (of full)" for o in (4, 5, 6)))
 slow = (0, None)
 for kind in ("plain", "digits", "pairs"):
     for fam in fams:
         cells = []
-        for o in (5, 6):
+        for o in (4, 5, 6):
             ts, exs = [], []
             for s in range(a.views):
                 y = view("digits" if kind == "plain" else kind, fam, s)

@@ -5,7 +5,8 @@ import pytest
 
 from dmrs import _experimental_high_order as h
 from dmrs import spec
-from dmrs.regret import bits_of, decode_np, gb_of, llr_of, regret_of
+from dmrs.regret import bits_of, gb_of, llr_of, regret_of
+from dmrs.reference.regret import decode_np
 
 
 def view(size, text, cover, wrong, seed):

@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from dmrs._native import minmax_filter, separable_filter
+from dmrs.rust import minmax_filter, separable_filter
 from dmrs.sampling import Maps
 
 

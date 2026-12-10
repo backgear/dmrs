@@ -12,7 +12,8 @@ import time
 
 import numpy as np
 
-from dmrs.regret import decode, decode_np, gb_of, locate
+from dmrs.regret import decode, gb_of, locate
+from dmrs.reference.regret import decode_np
 from quick import make_view
 
 

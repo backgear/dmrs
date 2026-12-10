@@ -67,7 +67,7 @@ class Maps:
         Symbol size is chosen per scoring call. Rebuild this snapshot if the
         Python integral arrays are modified. Image preparation stays shared.
         """
-        from ._native import NativeMaps
+        from .rust import NativeMaps
 
         return NativeMaps(self.ii_n, self.ii_bad, self.ii_step, self.module_px)
 

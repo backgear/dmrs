@@ -15,7 +15,7 @@ import time
 import numpy as np
 
 from dmrs import _experimental_high_order as h
-from dmrs import _native as rs
+from dmrs import rust as rs
 from dmrs.regret import bits_of, gb_of, llr_of
 
 from digits_order import SP, grid, known

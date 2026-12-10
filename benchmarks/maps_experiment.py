@@ -29,7 +29,7 @@ def blur(src, sigma, variant):
     if variant in ("baseline", "reuse") or variant.startswith("rust-morph"):
         return cv2.GaussianBlur(src, (0, 0), sigma)
     if variant.startswith("rust-blur") or variant.startswith("rust-all"):
-        from dmrs._native import separable_filter
+        from dmrs.rust import separable_filter
         return separable_filter(src, kernel(sigma), threads=int(variant[-1]))
     if variant.startswith("reuse-box"):
         variant = variant.removeprefix("reuse-")
@@ -81,7 +81,7 @@ def prepare(image, pitch, variant):
     box = np.ones((size, size), np.uint8)
     native_morph = variant.startswith("rust-morph") or variant.startswith("rust-all")
     if native_morph:
-        from dmrs._native import minmax_filter
+        from dmrs.rust import minmax_filter
         low_g, peak = minmax_filter(gs, size, threads=int(variant[-1]))
     else:
         peak = cv2.dilate(gs, box)

@@ -1,6 +1,6 @@
 """Regret-sorted ordered statistics decoding (user-supplied method, t2_original.py), for every symbol size.
 
-`decode_np` is t2_original.decode_osd with the 10x10 constants (24 x 64 generator, 3 + 5 codewords) read from a
+`dmrs.reference.regret.decode_np` is t2_original.decode_osd with the 10x10 constants (24 x 64 generator, 3 + 5 codewords) read from a
 generator matrix instead. Same steps: sort the bits by |LLR|, eliminate the generator to a most-reliable basis,
 enumerate flip patterns of up to `order` basis bits sorted by total flip cost (stable), re-encode each, score by
 the regret sum|y| - sum(sign*y) over every bit, keep the distinct codewords, return the best `top_k`.
@@ -172,50 +172,6 @@ def _patterns(K, order):
     return sum(math.comb(K, j) for j in range(order + 1))
 
 
-def decode_np(llr, Gb, order=3, top_k=5, *, sp=None, codeword_boost=None, final=None, max_final_boost=None):
-    """llr: (m,) positive = white = bit 0. Gb: (K, m) generator over GF(2). -> [Candidate(regret, codeword)].
-
-    `codeword_boost` (None, an (nd, 256) table, or a callable `(index, byte) -> nats`) and `final` (a callable
-    `text -> nats`, which needs `sp`) rank by adjusted regret; see docs/boosts.md. This reference scores every
-    pattern and applies `final` to every distinct codeword, so `max_final_boost` is only checked, not used.
-    """
-    if top_k < 1:
-        raise ValueError("order must be 0..4 and top_k must be positive")
-    K, m, G_sys, full_perm, hard_sys, y_sys, rel_sys = _basis(llr, Gb, order)
-    if K % 8:
-        raise ValueError("generator rows must be whole data codewords")
-    nd = K // 8
-    tab = _table(codeword_boost, nd)
-    fmax = _final_args(sp, final, max_final_boost)
-    if sp is not None and sp.nd != nd:
-        raise ValueError("sp does not match the generator")
-    max_possible_score = float(np.sum(np.abs(y_sys)))
-    patterns = []
-    for o in range(order + 1):
-        for comb in itertools.combinations(range(K), o):
-            patterns.append((float(np.sum(rel_sys[list(comb)])), comb))
-    patterns.sort(key=lambda item: item[0])
-    results, seen = [], set()
-    nc = m // 8
-    for cost, comb in patterns:
-        info = hard_sys[:K].copy()
-        if comb: info[list(comb)] ^= 1
-        cw_sys = (info @ G_sys) & 1
-        signs = np.where(cw_sys == 0, 1.0, -1.0)
-        regret = max_possible_score - float(np.dot(signs, y_sys))
-        cw_orig = np.zeros(m, dtype=np.uint8); cw_orig[full_perm] = cw_sys
-        cw = tuple(int(np.packbits(cw_orig[i * 8:(i + 1) * 8])[0]) for i in range(nc))
-        if cw not in seen:
-            rank = regret if tab is None else regret - 2.0 * float(tab[np.arange(nd), cw[:nd]].sum())
-            seen.add(cw); results.append((Candidate(regret, cw, rank), (cost, len(comb), comb)))
-    # Ignore sub-nanonat summation noise when deciding which candidates tie.
-    if final is not None:
-        results = _final_scores([c for c, _ in results], [t for _, t in results], sp, final, fmax, {})
-    else:
-        results.sort(key=lambda item: round(item[0].rank, 9))
-    return [c for c, _ in results[:top_k]]
-
-
 def llr_of(sp, view):
     """Gather a signed-evidence grid into codeword-major order; no conversion."""
     from .evidence import validate
@@ -259,7 +215,7 @@ def decode(sp, y, max_order=6, margin=10.0, limit=1000, threads=1, *, known=None
     list is ambiguity, and the caller can check whether a codeword it expects is among them. The worst case is
     C(K, <= max_order) patterns (K = 8 * nd; 190,051 at 10x10, order 6, about 60 ms), reached when many bits
     tie, as hidden modules do. A smaller `margin` or `max_order` stops sooner; at most `limit` are kept
-    (`Matches.capped`). `margin=None` returns the best `limit` whatever their gap, as `decode_np` does.
+    (`Matches.capped`). `margin=None` returns the best `limit` whatever their gap, as `dmrs.reference.regret.decode_np` does.
 
     `known` maps data-bit indices (0 to 8*nd - 1, codeword-major, most significant bit first) to the value
     the code fixes there: `{0: 1, 8: 1, 16: 1}` for three digit-pair bytes. The search then runs on the
@@ -273,7 +229,7 @@ def decode(sp, y, max_order=6, margin=10.0, limit=1000, threads=1, *, known=None
     pattern inside the search; `final` is applied to the pool, which is every pattern unless `max_final_boost`
     (the largest `final` can return, at least 0) is given, when it is the window widened by that.
     """
-    from . import _native as rs
+    from . import rust as rs
 
     if not 0 <= max_order <= 6 or limit < 1 or threads < 1:
         raise ValueError("max_order must be 0..6; limit and threads must be positive")
@@ -339,5 +295,5 @@ def decode(sp, y, max_order=6, margin=10.0, limit=1000, threads=1, *, known=None
 
 def locate(sp, y, cw, cap=20_000_000):
     """(flips, patterns before cw in order-by-order enumeration, patterns before it in cost order or -1)."""
-    from . import _native as rs
+    from . import rust as rs
     return rs.regret_locate(np.ascontiguousarray(y, dtype=np.float64), gb_of(sp), bits_of(cw), cap)

@@ -177,7 +177,7 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
     if strategy == "phase":
         from .phase import phases
 
-        pitch, bx, by, _ = phases(crop, lx, ly, module_px, half=size / 2 + 1, native=True)
+        pitch, bx, by, _ = phases(crop, lx, ly, module_px, half=size / 2 + 1)
         native = mp.native()
         budget = None if deadline is None else deadline - time.monotonic()
         rows, _ = native.phase_places((lx, ly), (pitch, bx, by), size=size,

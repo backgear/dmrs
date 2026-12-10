@@ -8,7 +8,8 @@ import pytest
 
 from dmrs import spec
 from dmrs.evidence import from_probability
-from dmrs.regret import bits_of, decode, decode_np, gb_of, llr_of, locate
+from dmrs.regret import bits_of, decode, gb_of, llr_of, locate
+from dmrs.reference.regret import decode_np
 
 
 def assert_same(actual, expected):
@@ -96,10 +97,10 @@ def test_locate_is_codeword_rank_not_image_position():
     cw = sp.codewords("9006")
     y = llr_of(sp, from_probability(sp.symbol("9006").astype(float)))
     assert locate(sp, y, cw) == (0, 0.0, 0)
-    from dmrs import _native
+    from dmrs import rust
     target = bits_of(cw)
     target[-1] ^= 1
-    assert _native.regret_locate(y, gb_of(sp), target) == (-1, -1.0, -1)
+    assert rust.regret_locate(y, gb_of(sp), target) == (-1, -1.0, -1)
 
 
 @pytest.mark.parametrize("kwargs", [{"top_k": 0}, {"order": 7}])
@@ -122,7 +123,7 @@ def test_numpy_reference_stops_at_order_4():
 
 @pytest.mark.parametrize("bad", ["nan", "rank", "binary", "shape"])
 def test_invalid_native_inputs_raise_not_panic(bad):
-    from dmrs import _native
+    from dmrs import rust
     y = np.zeros(64)
     g = gb_of(spec(10)).copy()
     if bad == "nan":
@@ -134,7 +135,7 @@ def test_invalid_native_inputs_raise_not_panic(bad):
     else:
         y = y[:-1]
     with pytest.raises(ValueError):
-        _native.regret_decode(y, g)
+        rust.regret_decode(y, g)
 
 
 @pytest.mark.parametrize("kind", ["digits", "pairs"])

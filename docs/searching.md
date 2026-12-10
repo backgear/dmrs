@@ -126,8 +126,8 @@ as a hard wall-clock guarantee.
 
 `dmrs.phase.phases(image, cx, cy, module_px)` returns
 `(pitch, x_boundary, y_boundary, coherence)`. Boundaries are image coordinates
-modulo a module. `native=True` runs the pitch/phase scan in Rust; the default is
-the NumPy reference. A blank patch has zero coherence.
+modulo a module. The pitch/phase scan runs in Rust (`dmrs.rust`) when the extension
+is built and in NumPy (`dmrs.reference`) otherwise. A blank patch has zero coherence.
 
 `dmrs.phase.place_by_phase(image, sample, judge, start, module_px, size=10)`
 returns `(Found, coherence)` using the callbacks of `dmrs.search.search`.

@@ -8,8 +8,8 @@ import pytest
 
 from dmrs import spec
 from dmrs.evidence import from_probability
-from dmrs.regret import (Candidate, decode, decode_np, gb_of,
-                         llr_of)
+from dmrs.regret import Candidate, decode, gb_of, llr_of
+from dmrs.reference.regret import decode_np
 
 SP = spec(10)
 TRUTH_TEXT = "900612"
@@ -293,8 +293,8 @@ def test_final_needs_the_spec_in_the_reference():
 
 
 def test_native_rejects_a_bad_table_directly():
-    from dmrs import _native
+    from dmrs import rust
     sp, y = scene()
     for tab in (np.zeros((3, 255)), np.full((3, 256), np.nan), np.zeros((4, 256))):
         with pytest.raises(ValueError):
-            _native.regret_decode(y, gb_of(sp), 2, 5, 1, None, tab)
+            rust.regret_decode(y, gb_of(sp), 2, 5, 1, None, tab)

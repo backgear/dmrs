@@ -13,7 +13,8 @@ rows and make two visible modules wrong.
 ```python
 import numpy as np
 from dmrs import spec
-from dmrs.regret import decode, decode_np, gb_of, llr_of
+from dmrs.regret import decode, gb_of, llr_of
+from dmrs.reference.regret import decode_np
 
 sp = spec(10)
 truth = tuple(sp.codewords("900612"))

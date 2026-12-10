@@ -3,7 +3,7 @@
 Every module boundary has the same pitch, whatever the encoded text. The edge
 phase fixes the fractional offset; a border judge must still choose the integer
 offset. These helpers expect an upright image. `locate(strategy="phase")`
-straightens the image first, then uses native phase estimation and border search.
+straightens the image first, then uses phase estimation and native border search.
 The default `locate` strategy remains the dense grid.
 """
 
@@ -15,20 +15,15 @@ import numpy as np
 from .generic import spec
 from .search import search
 
+try:
+    from .rust import edge_phases
+except ImportError:
+    from .reference.phase import edge_phases
 
-def phases(image: np.ndarray, cx: float, cy: float, module_px: float, *, half: float = 6.0,
-           spread: float = 0.06, steps: int = 31, native: bool = False) -> tuple[float, float, float, float]:
-    """Return (pitch, x boundary, y boundary, strength) near an estimated grid.
 
-    `native=True` runs the pitch/phase scan in Rust; OpenCV still prepares edges.
-    Boundaries are image coordinates modulo one module. Strength is edge
-    coherence, not a probability of a valid symbol. A blank patch returns zero
-    strength. `half` is the half-width of the inspected patch in modules.
-    """
-    if (not np.isfinite([cx, cy, module_px, half, spread]).all()
-            or module_px <= 0 or half <= 0 or not 0 < spread < 1
-            or not isinstance(steps, int) or steps < 3):
-        raise ValueError("finite center, positive pitch/half, 0 < spread < 1 and steps >= 3 required")
+def projections(image: np.ndarray, cx: float, cy: float, module_px: float, half: float):
+    """Edge strength of the blurred log image, summed down columns (wx) and across rows (wy) of the patch
+    `half` modules around (cx, cy). -> (wx, wy, x0, y0), x0 and y0 the patch's first pixel."""
     g = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(np.float32)
     lg = cv2.GaussianBlur(np.log(g + 10.0), (0, 0), 1.0)
     gx = np.abs(cv2.Sobel(lg, cv2.CV_32F, 1, 0, ksize=3))
@@ -39,24 +34,24 @@ def phases(image: np.ndarray, cx: float, cy: float, module_px: float, *, half: f
     if x0 >= x1 or y0 >= y1:
         raise ValueError("phase patch does not intersect the image")
     wx, wy = gx[y0:y1, x0:x1].sum(axis=0), gy[y0:y1, x0:x1].sum(axis=1)
-    if native:
-        from ._native import edge_phases
+    return wx.astype(float), wy.astype(float), x0, y0
 
-        return edge_phases(wx.astype(float), wy.astype(float), x0, y0, module_px, spread, steps)
-    if wx.sum() + wy.sum() == 0:
-        return float(module_px), 0.0, 0.0, 0.0
-    xs, ys = np.arange(x0, x1, dtype=float), np.arange(y0, y1, dtype=float)
-    ms = module_px * np.linspace(1 - spread, 1 + spread, steps)
-    P = np.abs((wx * np.exp(2j * np.pi * xs / ms[:, None])).sum(1)) ** 2 + np.abs(
-        (wy * np.exp(2j * np.pi * ys / ms[:, None])).sum(1)) ** 2
-    k = int(np.argmax(P))
-    m = ms[k]
-    if 0 < k < steps - 1 and (d := P[k - 1] - 2 * P[k] + P[k + 1]) < 0:
-        m += 0.5 * (P[k - 1] - P[k + 1]) / d * (ms[1] - ms[0])
-    sx = (wx * np.exp(2j * np.pi * xs / m)).sum()
-    sy = (wy * np.exp(2j * np.pi * ys / m)).sum()
-    strength = (abs(sx) + abs(sy)) / (wx.sum() + wy.sum() + 1e-9)
-    return float(m), float(np.angle(sx) / (2 * np.pi) * m), float(np.angle(sy) / (2 * np.pi) * m), float(strength)
+
+def phases(image: np.ndarray, cx: float, cy: float, module_px: float, *, half: float = 6.0,
+           spread: float = 0.06, steps: int = 31) -> tuple[float, float, float, float]:
+    """Return (pitch, x boundary, y boundary, strength) near an estimated grid.
+
+    OpenCV prepares the edges; the pitch/phase scan runs in Rust when the extension is built.
+    Boundaries are image coordinates modulo one module. Strength is edge
+    coherence, not a probability of a valid symbol. A blank patch returns zero
+    strength. `half` is the half-width of the inspected patch in modules.
+    """
+    if (not np.isfinite([cx, cy, module_px, half, spread]).all()
+            or module_px <= 0 or half <= 0 or not 0 < spread < 1
+            or not isinstance(steps, int) or steps < 3):
+        raise ValueError("finite center, positive pitch/half, 0 < spread < 1 and steps >= 3 required")
+    wx, wy, x0, y0 = projections(image, cx, cy, module_px, half)
+    return edge_phases(wx, wy, x0, y0, module_px, spread, steps)
 
 
 def place_by_phase(image, sample, judge, start, module_px, *, size=10, deadline=None, reach=2):

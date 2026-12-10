@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from dmrs import spec
-from dmrs.regret import decode, decode_np, gb_of, llr_of
+from dmrs.regret import decode, gb_of, llr_of
+from dmrs.reference.regret import decode_np
 
 
 @pytest.mark.benchmark

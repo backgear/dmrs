@@ -8,7 +8,8 @@ import pytest
 from dmrs import spec
 from dmrs.evidence import from_probability
 from dmrs.hybrid import chase, hybrid, rs_decode, syndromes
-from dmrs.regret import decode, decode_np, gb_of, llr_of
+from dmrs.regret import decode, gb_of, llr_of
+from dmrs.reference.regret import decode_np
 
 
 def view(size, cover=0.0, wrong=(), text="9006"):

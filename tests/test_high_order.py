@@ -11,7 +11,7 @@ from dmrs.reference.regret import decode_np
 
 def view(size, text, cover, wrong, seed):
     sp = spec(size)
-    v = np.where(sp.symbol(text), -2.5, 3.42)
+    v = np.where(sp.symbol(text), 2.5, -3.42)
     v[:round(cover * size)] = 0
     y = llr_of(sp, v)
     if wrong:
@@ -85,7 +85,7 @@ def test_inject_makes_known_bits_certain():
     sp, y = view(10, "900612", 0.5, 0, 0)
     known = h.known_bits(sp, 3, "pairs")
     y2 = h.inject(y, known)
-    assert all((y2[j] < 0) == bool(v) and abs(y2[j]) == h.BIG for j, v in known.items())
+    assert all((y2[j] > 0) == bool(v) and abs(y2[j]) == h.BIG for j, v in known.items())
 
 
 def test_byte_search_finds_truth_and_counts_space():

@@ -109,7 +109,7 @@ def main():
                 error = np.linalg.norm(np.array(found.at[:2]) - center) / pitch
                 pitch_error = abs(found.at[2] * nominal / pitch - 1)
                 view = sample(*found.at)
-                agreement = np.mean(((view < 0) == symbol) & (view != 0)) * 100
+                agreement = np.mean(((view > 0) == symbol) & (view != 0)) * 100
                 rows[method].append((error <= .25 and pitch_error <= .03, ms, calls, error, pitch_error * 100, agreement, coherence))
         for method, results in rows.items():
             a = np.array(results)

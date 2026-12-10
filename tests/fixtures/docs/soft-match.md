@@ -3,7 +3,7 @@
 Estimate whether a module at a given point in an image is white or black, and
 how strongly the image supports that call. A patch on the edge of ink, in shadow,
 or behind a cover may not justify a hard answer. Soft Match returns a signed
-weight instead: positive white, negative black, zero no contribution.
+weight instead: positive black, negative white, zero no contribution.
 
 The current sampler assumes a **color photo of black ink on white paper**, with
 reasonably consistent white balance across the code and surrounding label paper.
@@ -12,7 +12,7 @@ filter. White paper just outside the code provides extra evidence about the loca
 white level and expected paper color; see
 {ref}`the assumptions and current limits <color-photo-assumptions>`.
 
-A small nonzero weight is useful. `−0.05` gives a cheap hint toward black without
+A small nonzero weight is useful. `+0.05` gives a cheap hint toward black without
 forcing the decoder to trust it: choosing white costs only 0.05 nats. Do not round
 such evidence to zero merely because it is uncertain. Equally, do not invent a
 sign when there is no usable evidence. The current rejection heuristics still
@@ -33,8 +33,8 @@ from dmrs.sampling import Maps
 image = cv2.imread("docs/_static/label-f.png")  # BGR
 maps = Maps(image, module_px=10.5)
 llr = maps.read(np.array([198]), np.array([90]), m=10.71)[0]
-# About -0.062: a weak black preference, not an erasure.
-p_black = np.exp(-np.logaddexp(0.0, llr))  # about 0.515
+# About +0.062: a weak black preference, not an erasure.
+p_black = np.exp(-np.logaddexp(0.0, -llr))  # about 0.515
 ```
 
 The represented probability is a model output, not a measured guarantee. See the
@@ -51,10 +51,10 @@ to the sampler. The photograph is not levelled or made to fit the grid.*
 
 | Square (row, column) | Sampled LLR | Represented P(black) | Known print | What to notice |
 | --- | ---: | ---: | --- | --- |
-| (4, 8) | −0.062 | 0.515 | black | Almost tied; keep the small black hint |
-| (6, 4) | −0.143 | 0.536 | black | The patch straddles an ink transition |
-| (8, 2) | +0.469 | 0.385 | white | Weak white evidence beside dark foreground |
-| (6, 2) | +1.635 | 0.163 | black | A wrong-sign sample: the imperfect grid and patch are not ground truth |
+| (4, 8) | +0.062 | 0.515 | black | Almost tied; keep the small black hint |
+| (6, 4) | +0.143 | 0.536 | black | The patch straddles an ink transition |
+| (8, 2) | −0.469 | 0.385 | white | Weak white evidence beside dark foreground |
+| (6, 2) | −1.635 | 0.163 | black | A wrong-sign sample: the imperfect grid and patch are not ground truth |
 
 These examples are generated from current samples by
 `python tools/make_soft_closeups.py`. The wrong-sign example matters: nonzero
@@ -95,7 +95,7 @@ search needs an approximate center and pitch.
 Supply the symbol size, an approximate center in image pixels, and a module pitch.
 `soft_sampler(image, module_px, size)` prepares the image once and returns
 `sample(cx, cy, scale)`. The image must use OpenCV's BGR channel order. Each call
-returns a square signed-evidence array: positive white, negative black, zero
+returns a square signed-evidence array: positive black, negative white, zero
 neutral. [Occlusion heuristics](occlusion-heuristics.md) decide which image patches cannot
 be judged; the [LLR page](module-llr.md) defines the weights.
 
@@ -170,7 +170,7 @@ from dmrs.regret import llr_of, decode
 
 sp = spec(10)
 weights = sample(*found.at)
-p_black = np.exp(-np.logaddexp(0.0, weights))  # full sampled grid
+p_black = np.exp(-np.logaddexp(0.0, -weights))  # full sampled grid
 code_llr = llr_of(sp, weights)                # data/parity bits, no border
 ranked, examined = decode(sp, code_llr, max_order=2, margin=None, limit=5)
 regret, codeword = ranked[0]

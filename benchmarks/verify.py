@@ -4,7 +4,7 @@
 
 verdict: "no" if the expected text is `margin` nats or more behind the best codeword; "yes" if it is the
 only codeword within the margin; otherwise "cannot tell". Gray is all-zero evidence; noise is Gaussian LLRs.
-For true labels: digit-pair label, +3.42 white / -2.5 black, top rows hidden, some visible modules wrong.
+For true labels: digit-pair label, +2.5 black / -3.42 white, top rows hidden, some visible modules wrong.
 For gray and noise the expected text is a random digit-pair label unrelated to the image.
 """
 import argparse
@@ -55,7 +55,7 @@ for name, kw in (("plain", {}), ("digit pairs known", {"known": PAIRS})):
         c = {"yes": 0, "no": 0, "cannot tell": 0}
         for _ in range(a.views):
             e = label()
-            v = np.where(grid(e), -2.5, 3.42)
+            v = np.where(grid(e), 2.5, -3.42)
             v[:round(cover * 10)] = 0
             y = llr_of(SP, v)
             if wrong:
@@ -65,7 +65,7 @@ for name, kw in (("plain", {}), ("digit pairs known", {"known": PAIRS})):
     for what, sd in (("gray (no evidence)", 0), ("noise, sd 1", 1), ("noise, sd 3", 3)):
         c = {"yes": 0, "no": 0, "cannot tell": 0}
         for _ in range(a.views):
-            y = np.zeros(64) if sd == 0 else rng.normal(0, sd, 64)
+            y = np.zeros(64) if sd == 0 else -rng.normal(0, sd, 64)  # negated to keep the published views
             c[verdict(y, label(), **kw)] += 1
         rows.append((what + ", unrelated text", c))
     for what, c in rows:

@@ -58,7 +58,7 @@ def run(name, reject_color, sizes, perspective=True, shear=True, topk=12):
             res.append((s, P, pitch))
         res.sort(key=lambda t: -t[0]); s, P, pitch = res[0]
         _, e = score(maps, edge, size, P[None], c["maps"]); e = e[0]
-        kind = np.where(e == 0, "gray", np.where((e < 0) == edge.black, "ok", "wrong"))
+        kind = np.where(e == 0, "gray", np.where((e > 0) == edge.black, "ok", "wrong"))
         cx = P[2]; cy = P[5]
         far = [r for r in res[1:] if np.hypot(r[1][2] - cx, r[1][5] - cy) >= pitch]
         print(f"{name} color_rejected={reject_color} size {size}: start {starts[0][0]:.1f} -> {s:.1f}  ok/gray/wrong {(kind=='ok').sum()}/{(kind=='gray').sum()}/{(kind=='wrong').sum()}  margin {s-far[0][0] if far else float('nan'):.1f}  g,h={P[6]:.4f},{P[7]:.4f}", flush=True)

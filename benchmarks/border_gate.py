@@ -33,7 +33,7 @@ def collect(name,deg,size,pitches,K=400,win=None,**kw):
             cand.append((s[i],pitch,xs[i],ys[i]))
     cand.sort(reverse=True); cand=cand[:6000]
     A=np.stack([similarity(x,y,p,0.0)[0] for _,p,x,y in cand])
-    e=scan.samples_affine(A); gray=(e==0).sum(1); wrong=(((e<0)!=edge.black)&(e!=0)).sum(1)
+    e=scan.samples_affine(A); gray=(e==0).sum(1); wrong=(((e>0)!=edge.black)&(e!=0)).sum(1)
     sc=np.array([t[0] for t in cand]); pos=np.array([[t[2],t[3]] for t in cand]); pit=np.array([t[1] for t in cand])
     return sc,gray,wrong,pos,pit,len(edge)
 def pick(sc,gray,wrong,pos,pit,n,rule,tx):

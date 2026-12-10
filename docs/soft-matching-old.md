@@ -18,11 +18,11 @@ throughout `dmrs`:
 
 | Evidence | Meaning |
 | ---: | --- |
-| Positive | White is favored |
-| Negative | Black is favored |
+| Positive | Black is favored |
+| Negative | White is favored |
 | Exactly zero | No evidence for either color |
 
-A small nonzero value is useful. A weight of −0.05 is a weak black hint; the
+A small nonzero value is useful. A weight of +0.05 is a weak black hint; the
 evidence is uncertain, but it is not absent. Choosing white loses only 0.05 nats. A wrong-sign weight remains possible;
 soft matching is a model of the image, not ground truth.
 
@@ -46,7 +46,7 @@ from dmrs.sampling import Maps
 image = cv2.imread("docs/_static/label-f.png")
 maps = Maps(image, module_px=10.5)
 llr = maps.read(np.array([198]), np.array([90]), m=10.71)[0]
-assert -0.063 < llr < -0.061
+assert 0.061 < llr < 0.063
 ```
 
 That patch barely favors black. Its value is not a measured error probability;
@@ -63,7 +63,7 @@ but gives the two kinds of mistake different weights.
 The current conversion assumes an **8% probability of observing black where
 white was printed** and a **3% probability of observing white where black was
 printed**. These are dimensionless probabilities, not nats. Taking log-likelihood
-ratios gives endpoints of about **+3.42 nats for white** and **−2.50 nats for black**. Thus contradicting
+ratios gives endpoints of about **+2.50 nats for black** and **−3.42 nats for white**. Thus contradicting
 the strongest black observation costs less than contradicting the strongest
 white observation. An ambiguous input halfway between black and white still
 maps to zero.
@@ -116,13 +116,13 @@ These closeups show faint ink, transitions, and foreground that can mislead the
 sampler, especially when the grid is misaligned—a more common problem in oblique
 or obstructed views.
 The [phase benchmark investigation](phase-benchmark.md) follows one top-border
-dot whose evidence changes from −0.070 to +0.040 after a small placement shift.
+dot whose evidence changes from +0.070 to −0.040 after a small placement shift.
 Calling it "wrong" counts the sign correctly but hides how marginal it was.
 
 For display, invert the represented log-odds:
 
 ```python
-p_black = np.exp(-np.logaddexp(0.0, weights))
+p_black = np.exp(-np.logaddexp(0.0, -weights))
 assert np.isfinite(p_black).all()
 ```
 

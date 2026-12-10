@@ -34,13 +34,13 @@ def view(kind, fam, s):
     if fam == "zeros":
         return np.zeros(n)
     if fam == "equal":
-        return np.where(rng.random(n) < 0.5, 1.0, -1.0)
+        return np.where(rng.random(n) < 0.5, -1.0, 1.0)
     if fam == "noise":
-        return rng.normal(0, 3, n)
+        return -rng.normal(0, 3, n)  # negated to keep the published views
     if fam == "clean":
-        return llr_of(SP, np.where(grid(cw), -2.5, 3.42))
+        return llr_of(SP, np.where(grid(cw), 2.5, -3.42))
     cover = float(fam.split()[1])
-    v = np.where(grid(cw), -2.5, 3.42)
+    v = np.where(grid(cw), 2.5, -3.42)
     v[:round(cover * 10)] = 0
     y = llr_of(SP, v)
     y[rng.choice(np.flatnonzero(y), 4, replace=False)] *= -1  # 4 wrong modules

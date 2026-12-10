@@ -102,7 +102,7 @@ assert weights.shape == (10, 10)
 reading = place.decode()
 ```
 
-`weights` contains positive white evidence, negative black evidence, and exact
+`weights` contains positive black evidence, negative white evidence, and exact
 zeros for unknown patches. The returned hard codeword does not replace these
 observations. [Decoding](decode.md) inspects the possible answers;
 [Verifying](verify.md) checks an expected text.

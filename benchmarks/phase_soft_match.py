@@ -143,7 +143,7 @@ def synthetic(args, contrasts):
                             v = step_weights(img, A, size, sp.border(), contrast=float(meth.split()[1]),
                                              chroma_max=TUNED["chroma_max"])
                         ms[meth].append(time.perf_counter() - t0)
-                        ok = (v > 0) == ~sym
+                        ok = (v > 0) == sym
                         wrong[meth] += int((~ok & (v != 0) & inner).sum())
                         aside[meth] += int(((v == 0) & inner).sum())
                         counts[meth][outcome(sp, v, truth, args.order)] += 1
@@ -179,7 +179,7 @@ def real(order):
         w = place.weights(**kw)
         reading = place.decode(**kw, max_order=order, margin=10.0, limit=1000)
         listed = any(c.codeword == codewords for c in reading.matches)
-        print(f"{name} | {int(((w == 0) & inner).sum())} | {int(((w != 0) & ((w > 0) == truth) & inner).sum())}"
+        print(f"{name} | {int(((w == 0) & inner).sum())} | {int(((w != 0) & ((w < 0) == truth) & inner).sum())}"
               f" | {len(reading.matches)}{' (capped)' if reading.matches.capped else ''} | {listed}")
 
 

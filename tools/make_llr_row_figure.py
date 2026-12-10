@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 PRINTED = np.array([1, 0, 1, 0, 1, 0, 1, 0, 1, 0])  # 1 = black
-LLR = np.array([-3, +3, -3, +3, +1, +3, -3, +3, -3, +3.0])
+LLR = np.array([+3, -3, +3, -3, -1, -3, +3, -3, +3, -3.0])
 CELL, FN, FL = 32, 13, 11  # module size, note and label font sizes
 
 
@@ -23,8 +23,8 @@ def main():
     s = []
     for c, (black, e) in enumerate(zip(PRINTED, LLR)):
         x = x0 + c * CELL
-        v = round(255 / (1 + np.exp(-e)))
-        wrong = (e < 0) != bool(black)
+        v = round(255 / (1 + np.exp(e)))
+        wrong = (e > 0) != bool(black)
         s.append(f'<text x="{x + CELL / 2}" y="{y0 - 7}" font-size="{FL}" fill="#444" text-anchor="middle">{c}</text>')
         s.append(f'<rect x="{x}" y="{y0}" width="{CELL}" height="{CELL}" fill="rgb({v},{v},{v})" '
                  f'stroke="#999" stroke-width="0.5"/>')

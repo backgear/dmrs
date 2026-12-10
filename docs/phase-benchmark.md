@@ -79,8 +79,8 @@ success.
 ### The wrong module was already marginal
 
 The disputed module is `(row=0, col=4)`, the fifth cell in the top timing border,
-which should be black. Its signed evidence is −0.07034 at the default grid
-placement and +0.03954 at the phase placement. Negative means black; both values
+which should be black. Its signed evidence is +0.07034 at the default grid
+placement and −0.03954 at the phase placement. Positive means black; both values
 are nearly neutral. The border report counts signs, so this small change turns
 an agreement into a disagreement without representing a confident contradiction.
 
@@ -88,14 +88,14 @@ Phase places the sample about 2.4 pixels lower on the same faint, blurred ink do
 After rounding in the straightened crop, the 5×5 sampling window moves from
 `(115,69)` to `(115,71)`. Its mean normalized intensity rises from 0.49287 to
 0.50399, just across the sampler's 0.5 black/white threshold. Even the darker
-nearby window at `(115,70)` has only −0.12225 evidence for black.
+nearby window at `(115,70)` has only +0.12225 evidence for black.
 
 The disputed cell contributes +0.03455 nats to the grid border score and
 −0.01996 to the phase score: a loss of only 0.05451 nats. Improvements in other
 cells more than offset that loss, producing the overall 0.22911-nat advantage.
 
 A finer local sweep finds a placement with score 15.01469, zero wrong border
-modules, and −0.12225 evidence at the disputed cell. The sweep keeps the same
+modules, and +0.12225 evidence at the disputed cell. The sweep keeps the same
 straightening and nominal sampling pitch, searches centers ±2 pixels around
 the phase result in 0.25-pixel steps, and pitches 10.4–11.1 in 0.025-pixel steps.
 It does not add residual rotation. Thus coarse local refinement contributes to

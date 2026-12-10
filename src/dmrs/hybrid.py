@@ -125,7 +125,7 @@ def _bytes_of(bits):
 def chase(sp, y, p=4, unit="bit"):
     """Chase-II with erasures. -> (candidates, info); candidates are [(regret, codeword tuple)], best first.
 
-    y: module LLRs in codeword-major order (positive = white = 0, zero = hidden). Bytes with a hidden
+    y: module LLRs in codeword-major order (positive = black = 1, zero = hidden). Bytes with a hidden
     module are erasures, since a hidden module gives no second-best value and a partly hidden byte cannot be
     trusted. Of the bytes left, the `p` least reliable are chosen and every flip pattern of them is decoded: `unit="bit"` takes the p weakest visible bits, so a byte may supply
     several; `unit="byte"` takes the p bytes with the weakest bit and flips that bit, the byte's
@@ -136,7 +136,7 @@ def chase(sp, y, p=4, unit="bit"):
     nc, ne = sp.nc, sp.ne
     y = np.asarray(y, dtype=np.float64).reshape(nc, 8)
     mag = np.abs(y)
-    hard = (y < 0).astype(np.uint8)
+    hard = (y > 0).astype(np.uint8)
     hidden = mag == 0
     erased_mask = hidden.any(axis=1)
     erased = [int(k) for k in np.flatnonzero(erased_mask)]

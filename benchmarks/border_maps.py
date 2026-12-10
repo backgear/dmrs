@@ -31,7 +31,7 @@ def scan(name,straight_deg,size,pitches,**kw):
         s=nat.scores_affine(similarity(xs,ys,pitch,0.0),size=size,left_bar=True,threads=8); i=int(np.argmax(s)); rows.append((s[i],pitch,xs[i],ys[i]))
     rows.sort(reverse=True); r=rows[0]; far=[q for q in rows if np.hypot(q[2]-r[2],q[3]-r[3])>=r[1]]
     edge=border(size); P=np.array([r[1],0,r[2],0,r[1],r[3],0,0]); _,e=score(maps,edge,size,P[None],c["maps"]); e=e[0]
-    k=np.where(e==0,"gray",np.where((e<0)==edge.black,"ok","wrong"))
+    k=np.where(e==0,"gray",np.where((e>0)==edge.black,"ok","wrong"))
     best=None
     if name=="tape":
         rng=np.random.default_rng(2)

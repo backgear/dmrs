@@ -61,7 +61,7 @@ def need(G, y, truth_bits):
     y = np.asarray(y, dtype=np.float64)
     K = np.asarray(G).shape[0]
     piv = pivots(G, y)
-    hard = (y < 0).astype(np.uint8)
+    hard = (y > 0).astype(np.uint8)
     diff = hard[piv] != np.asarray(truth_bits, dtype=np.uint8)[piv]
     vis = np.abs(y[piv]) > 0
     r = int(vis.sum())
@@ -92,10 +92,10 @@ def known_bits(sp, n_bytes, kind="digits"):
 
 
 def inject(y, known, big=BIG):
-    """Copy of y with each known bit set to +-big (positive = bit 0)."""
+    """Copy of y with each known bit set to +-big (positive = bit 1)."""
     y = np.array(y, dtype=np.float64)
     for j, b in known.items():
-        y[j] = -big if b else big
+        y[j] = big if b else -big
     return y
 
 
@@ -170,7 +170,7 @@ def byte_search(sp, y, prior, top_k=5, chunk=1 << 18):
     y = np.asarray(y, dtype=np.float64)
     T = _T.setdefault(sp.size, _unit_tables(sp))
     nc, nd = sp.nc, sp.nd
-    hard = (y < 0).astype(np.uint8).reshape(nc, 8)
+    hard = (y > 0).astype(np.uint8).reshape(nc, 8)
     hb = (hard << np.arange(7, -1, -1, dtype=np.uint8)).sum(axis=1).astype(np.uint8)
     absy = np.abs(y).reshape(nc, 8)
     bits = ((np.arange(256)[:, None] >> np.arange(7, -1, -1)) & 1).astype(np.uint8)  # (256, 8)
@@ -229,7 +229,7 @@ class _Basis:
             piv.append(int(c))
             r += 1
         self.rows, self.piv = rows, piv
-        self.hard = sum(1 << j for j in range(self.m) if y[j] < 0)
+        self.hard = sum(1 << j for j in range(self.m) if y[j] > 0)
         self.c0 = 0
         for i, c in enumerate(piv):
             if self.hard >> c & 1:

@@ -65,8 +65,8 @@ floating-point evidence value per module:
 
 | Evidence | Meaning |
 | ---: | --- |
-| Positive | White is favored |
-| Negative | Black is favored |
+| Positive | Black is favored |
+| Negative | White is favored |
 | Exactly zero | No evidence for either color |
 
 A small nonzero value remains useful. A faint black preference can be

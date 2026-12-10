@@ -125,8 +125,8 @@ table, and whole-text formats as `final`.
 
 ## Benchmarks
 
-All views here are synthetic: a printed symbol turned into evidence of +3.42 nats
-for white and −2.5 for black, then corrupted. **Corrupted** is the share of modules
+All views here are synthetic: a printed symbol turned into evidence of −3.42 nats
+for white and +2.5 for black, then corrupted. **Corrupted** is the share of modules
 damaged, a mix of two things: whole rows hidden from the top (zero evidence) and a few
 visible modules flipped to the wrong color. `scene` in `benchmarks/boost.py` and
 `benchmarks/boost_bounds.py` give the exact mix for each row. There is no image

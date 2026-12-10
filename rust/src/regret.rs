@@ -73,7 +73,7 @@ fn basis(y: &[f64], gb: &[u8], k: usize, m: usize) -> Basis {
     let absy: Vec<f64> = y.iter().map(|x| x.abs()).collect();
     let mut hard = vec![0u64; words];
     for i in 0..m {
-        if y[i] < 0.0 {
+        if y[i] > 0.0 {
             hard[i / 64] |= 1 << (i % 64);
         }
     }

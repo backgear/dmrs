@@ -2,7 +2,7 @@
 
 Time and success, measured on **z0** (Intel Xeon E5-2650 v2 at 2.60 GHz, one Rust
 thread unless stated), release build, machine idle. Views are synthetic: a code
-grid with real-valued evidence (+3.42 white, −2.5 black), the top rows hidden
+grid with real-valued evidence (+2.5 black, −3.42 white), the top rows hidden
 (cover), and some visible modules wrong. They are not recovery rates on
 photographs. Each table names the script and log that made it; run the heavy ones
 on z0, not a workstation.

@@ -3,7 +3,7 @@
     python benchmarks/digits_order.py --trials 200 [--jobs 16]
 
 Label: all 3 data bytes are single digits (49..58, high nibble 0011) or digit pairs (130..229, top bit 1).
-Views as in benchmarks/high_order.py (+3.42 white, -2.5 black, top rows hidden, `wrong` visible modules made wrong).
+Views as in benchmarks/high_order.py (+2.5 black, -3.42 white, top rows hidden, `wrong` visible modules made wrong).
 'plain' = the unshortened K=24 code; 'known' = the known bits fixed (K'=12 digits, K'=21 pairs).
 Search is `dfs_search` (exact within the order, top 20). 'first' = the best candidate is the truth; 'valid' =
 the best candidate whose bytes all fit the prior is the truth.
@@ -58,7 +58,7 @@ def one(args):
         rng = np.random.default_rng(seed * 7919 + 13)
         data = (rng.integers(49, 59, SP.nd) if kind == "digits" else rng.integers(130, 230, SP.nd)).tolist()
         cw = data + SP.parity(data)
-        v = np.where(grid(cw), -2.5, 3.42)
+        v = np.where(grid(cw), 2.5, -3.42)
         v[:round(cover * 10)] = 0
         y = llr_of(SP, v)
         if wrong:

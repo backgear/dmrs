@@ -6,17 +6,17 @@ contradicts a clear observation.
 
 ## Positive, negative, zero
 
-Each module stores `L = ln(P(white) / P(black))`, measured in nats. All internal
+Each module stores `L = ln(P(black) / P(white))`, measured in nats. All internal
 views use these signed values; there is no NaN sentinel.
 
 | Weight L | Meaning | P(black) |
 | ---: | --- | ---: |
-| +3 | strong white | 0.0474 |
-| +1 | weak white | 0.2689 |
+| +3 | strong black | 0.9526 |
+| +1 | weak black | 0.7311 |
 | 0 | no preference; contributes nothing | 0.5 |
-| −0.05 | barely black | 0.5125 |
-| −1 | weak black | 0.7311 |
-| −3 | strong black | 0.9526 |
+| −0.05 | barely white | 0.4875 |
+| −1 | weak white | 0.2689 |
+| −3 | strong white | 0.0474 |
 
 The probability interpretation is only as good as the model's calibration. A
 weight does not become a measured error rate merely because it has this form.
@@ -31,14 +31,14 @@ import numpy as np
 from dmrs.evidence import from_probability
 
 weights = np.zeros((10, 10))  # all neutral initially
-weights[1, 1] = +3.0         # white
-weights[1, 2] = -0.05        # weak black; do not force it to zero
+weights[1, 1] = +3.0         # black
+weights[1, 2] = -0.05        # weak white; do not force it to zero
 external = from_probability(np.array([0.0, 0.5, 1.0]))
 ```
 
 `from_probability` includes the demo's asymmetric error weights: black-on-white
 0.08, white-on-black 0.03. Input 0.5 maps to zero, but the two endpoints have
-different strengths: about +3.42 for white and −2.50 for black.
+different strengths: about +2.50 for black and −3.42 for white.
 To convert a literal already-calibrated probability without that channel, use
 `L = log1p(-p_black) - log(p_black)`, clipping endpoints first to keep it finite.
 The actual-photo work will test both the asymmetry and weak wrong-sign weights.
@@ -46,13 +46,13 @@ The actual-photo work will test both the asymmetry and weak wrong-sign weights.
 ## Work a top border with one wrong module
 
 The top row of a 10×10 symbol alternates black and white. Suppose column 4 is wrong:
-its weight is `+1`, favoring white, though the printed module is black. Every
+its weight is `-1`, favoring white, though the printed module is black. Every
 other sample has strength 3 and the right sign.
 
 ```text
 column                  0   1   2   3   4   5   6   7   8   9
 printed top border      B   W   B   W   B   W   B   W   B   W
-sampled LLR            -3  +3  -3  +3  +1  +3  -3  +3  -3  +3
+sampled LLR            +3  -3  +3  -3  -1  -3  +3  -3  +3  -3
 preferred color        B   W   B   W   W   W   B   W   B   W
                                         ^ one wrong module
 
@@ -70,8 +70,8 @@ strength 3. In code, bit 0 means white and bit 1 means black:
 import numpy as np
 
 printed = np.array([1, 0, 1, 0, 1, 0, 1, 0, 1, 0])
-llr = np.array([-3, +3, -3, +3, +1, +3, -3, +3, -3, +3.0])
-hard = (llr < 0).astype(np.uint8)
+llr = np.array([+3, -3, +3, -3, -1, -3, +3, -3, +3, -3.0])
+hard = (llr > 0).astype(np.uint8)
 cost_each = np.where(printed != hard, np.abs(llr), 0.0)
 cost_nats = cost_each.sum()
 regret = 2 * cost_nats
@@ -136,8 +136,8 @@ sums assume independent evidence; neighboring samples may in fact be correlated.
 Invert the log-odds without overflow:
 
 ```python
-p_black = np.exp(-np.logaddexp(0.0, weights))
-p_white = np.exp(-np.logaddexp(0.0, -weights))
+p_black = np.exp(-np.logaddexp(0.0, -weights))
+p_white = np.exp(-np.logaddexp(0.0, weights))
 ```
 
 These are the probabilities represented by the **sampled weights**, not new
@@ -145,7 +145,7 @@ posterior probabilities inferred from Reed–Solomon constraints. Decoding retur
 ranked complete codewords, not a probability grid. See [Soft Match](soft-match.md)
 for extracting both the sampled grid and the decoded hard symbol.
 
-For arbitrary weights, `log_scores` uses `ln(2) - logaddexp(0, -L)` for white
-and `ln(2) - logaddexp(0, L)` for black. A very strong match approaches `ln(2)`
+For arbitrary weights, `log_scores` uses `ln(2) - logaddexp(0, L)` for white
+and `ln(2) - logaddexp(0, -L)` for black. A very strong match approaches `ln(2)`
 nats; a strong contradiction can subtract much more. Regret gives differences
 between candidates, but does not supply this absolute chance baseline.

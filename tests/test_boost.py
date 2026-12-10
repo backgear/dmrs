@@ -27,7 +27,7 @@ def digit_pairs(index, byte):
 
 def scene(text=TRUTH_TEXT, cover=0.5, wrong=2, seed=10, size=10):
     sp = spec(size)
-    view = np.where(sp.symbol(text), -2.5, 3.42)
+    view = np.where(sp.symbol(text), 2.5, -3.42)
     view[:round(cover * size)] = 0
     y = llr_of(sp, view)
     if wrong:

@@ -18,7 +18,7 @@ from dmrs.reference.regret import decode_np
 
 sp = spec(10)
 truth = tuple(sp.codewords("900612"))
-view = np.where(sp.symbol("900612"), -2.5, 3.42)  # black -2.5, white +3.42 nats
+view = np.where(sp.symbol("900612"), 2.5, -3.42)  # black +2.5, white -3.42 nats
 view[:5] = 0                                      # covered: no evidence
 y = llr_of(sp, view)
 y[[62, 56]] *= -1                                 # two wrong visible modules
@@ -136,7 +136,7 @@ from dmrs import Candidates
 from dmrs.generic import margin_for
 from dmrs.regret import bits_of, regret_of
 
-view = np.where(sp.symbol("900612"), -2.5, 3.42)
+view = np.where(sp.symbol("900612"), 2.5, -3.42)
 view[:8] = 0
 y = llr_of(sp, view)
 assert (y != 0).sum() == 8

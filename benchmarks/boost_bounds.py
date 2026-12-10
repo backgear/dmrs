@@ -2,7 +2,7 @@
 
     uv run python benchmarks/boost_bounds.py [--seeds 3] [--rounds 5] > /tmp/boost-bounds.md
 
-Synthetic 10x10 views of "ABC": +3.42 white / -2.5 black, the top rows hidden (zero), one visible module
+Synthetic 10x10 views of "ABC": +2.5 black / -3.42 white, the top rows hidden (zero), one visible module
 flipped ("Corrupted" in docs/boosts.md is (rows * 10 + 1) / 100). No image preparation; times are `regret.decode` alone, one thread, order 6, 10-nat margin, limit
 1000. Every setting runs on the same view; odd seeds run them in reverse order.
 
@@ -38,7 +38,7 @@ def final(text):
 
 
 def scene(rows, seed):
-    view = np.where(SP.symbol(TEXT), -2.5, 3.42)
+    view = np.where(SP.symbol(TEXT), 2.5, -3.42)
     view[:rows] = 0
     y = llr_of(SP, view)
     rng = np.random.default_rng(seed)

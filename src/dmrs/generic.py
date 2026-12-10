@@ -1,6 +1,6 @@
 """Encode and reconstruct square ECC200 symbols, 10x10 through 26x26.
 
-Views contain finite signed log-odds: positive white, negative black, zero
+Views contain finite signed log-odds: positive black, negative white, zero
 neutral. The old measurements below describe the source implementation and
 are retained as context, not recalibrated dmrs acceptance guarantees.
 
@@ -308,7 +308,7 @@ def read_seen(sp: Spec, view: np.ndarray, *, min_spare: int = 16) -> Seen:
     need = k + min_spare
     if len(seen) < need:
         return Seen(None, len(seen), need, f"{len(seen)} modules read, need {need}")
-    A = np.concatenate([sp.generator_bits[:, seen].T, (s[seen] < 0).astype(np.uint8)[:, None]], axis=1)
+    A = np.concatenate([sp.generator_bits[:, seen].T, (s[seen] > 0).astype(np.uint8)[:, None]], axis=1)
     r = 0
     for c in range(k):
         p = r + int(np.argmax(A[r:, c]))

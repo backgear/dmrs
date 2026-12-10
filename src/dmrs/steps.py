@@ -23,7 +23,7 @@ The path from image to evidence:
    the "steps" are noise, and rescaling would turn that noise into evidence.
 5. Combine the boundaries with the known border by loopy belief propagation, and return per-module log-odds.
 
-The result has the same contract as `Place.weights`: positive white, negative black, exactly zero for a module
+The result has the same contract as `Place.weights`: positive black, negative white, exactly zero for a module
 with no evidence. The per-module values come from shared boundaries, so they are not independent; the decoder
 treats them as if they were, which makes the margins optimistic. Steps also need an accurate grid: a boundary
 sampled a quarter module off measures the inside of a module, not its edge.
@@ -96,7 +96,7 @@ def step_weights(image: np.ndarray, A: np.ndarray, size: int, border: np.ndarray
 
     `border` is the fixed border pattern in that orientation (True = black). `contrast` is how many noise
     widths the local transitions must stand above flat boundaries before any step there counts: lower reads
-    fainter covers, higher sets more aside. Positive white, negative black, zero where nothing was measured.
+    fainter covers, higher sets more aside. Positive black, negative white, zero where nothing was measured.
     """
     return _evidence(image, A, size, border, contrast, chroma_max)[-1]
 

@@ -96,7 +96,7 @@ def row(name, turn, cx, cy, pitch, mp, kw, caption, box, path, y0):
                 if e == 0:
                     color = "#9aa5b1"
                     bgray += 1
-                elif (e < 0) == black:
+                elif (e > 0) == black:
                     color = "#1f6fd0"
                 else:
                     color = "#d62728"
@@ -109,20 +109,20 @@ def row(name, turn, cx, cy, pitch, mp, kw, caption, box, path, y0):
                 fill, txt, hatch = "#fff0a8", "#333", False
                 zero += 1
             elif abs(e) < 0.6:
-                fill, txt, hatch = ("#fff" if e > 0 else "#222"), ("#333" if e > 0 else "#fff"), True
+                fill, txt, hatch = ("#222" if e > 0 else "#fff"), ("#fff" if e > 0 else "#333"), True
                 low += 1
-            elif e >= 1.9:
+            elif e <= -1.9:
                 fill, txt, hatch = "#fff", "#333", False
-            elif e > 0:
+            elif e < 0:
                 fill, txt, hatch = "#c8c8c8", "#333", False
-            elif e > -1.7:
+            elif e < 1.7:
                 fill, txt, hatch = "#444", "#fff", False
             else:
                 fill, txt, hatch = "#000", "#fff", False
             out.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="{fill}"/>')
             if hatch:
                 out.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" fill="url(#hatch)"/>')
-            if e != 0 and (e > 0) == bool(bits[r, cc]):
+            if e != 0 and (e < 0) == bool(bits[r, cc]):
                 dis += 1
                 out.append(f'<rect x="{x + 1.5}" y="{y + 1.5}" width="{CELL - 3}" height="{CELL - 3}" fill="none" stroke="#f28c1c" stroke-width="2.5"/>')
             out.append(f'<text x="{x + CELL / 2}" y="{y + CELL / 2 + 3.5}" font-size="9" font-family="monospace" fill="{txt}" text-anchor="middle">{owner[(r, cc)]}</text>')
@@ -145,8 +145,8 @@ def main():
         o, y = row(name, turn, cx, cy, pitch, mp, kw, cap, box, paths[name], y)
         parts += o
     W = 900
-    legend = [("#fff", "+3.4 to +1.9", False), ("#c8c8c8", "+1.9 to +0.6", False), ("#fff", "low confidence", True),
-              ("#444", "-0.5 to -1.7", False), ("#000", "-1.7 to -2.5", False), ("#fff0a8", "set aside (no evidence)", False)]
+    legend = [("#fff", "-3.4 to -1.9", False), ("#c8c8c8", "-1.9 to -0.6", False), ("#fff", "low confidence", True),
+              ("#444", "+0.5 to +1.7", False), ("#000", "+1.7 to +2.5", False), ("#fff0a8", "set aside (no evidence)", False)]
     parts.append(f'<text x="20" y="{y}" font-size="13" fill="#1f6fd0">Red grid: sampled geometry. Border crosses: blue agrees, red wrong, gray no evidence.</text>')
     parts.append(f'<text x="20" y="{y + 18}" font-size="13" fill="#1f6fd0">Orange outline: interior module disagrees with the best codeword.</text>')
     lx = 20

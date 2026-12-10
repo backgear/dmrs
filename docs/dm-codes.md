@@ -111,7 +111,7 @@ chance for an accidental fit.
 Keep these representations separate:
 
 - **Printed symbol:** a hard grid, where `True` means black.
-- **Sampled evidence:** a signed grid, positive for white, negative for black,
+- **Sampled evidence:** a signed grid, positive for black, negative for white,
   and zero when neither color has usable support.
 - **Decoded answer:** one complete valid sequence of bytes consistent enough
   with that evidence to remain in the returned list.

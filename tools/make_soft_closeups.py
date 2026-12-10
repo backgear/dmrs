@@ -36,7 +36,7 @@ def main():
         left = k * 260
         canvas[35:259, left + 18:left + 242] = crop
         value = weights[row, col]
-        p_black = float(np.exp(-np.logaddexp(0, value)))
+        p_black = float(np.exp(-np.logaddexp(0, -value)))
         printed = "black" if truth[row, col] else "white"
         cv2.putText(canvas, f"row {row}, column {col}", (left + 18, 22), font, 0.5, (0,) * 3, 1, cv2.LINE_AA)
         cv2.putText(canvas, f"LLR {value:+.3f}; P(black) {p_black:.3f}", (left + 10, 282), font, 0.42, (0,) * 3, 1, cv2.LINE_AA)

@@ -1,4 +1,4 @@
-"""`decode` time by number of wrong visible modules (0-6), no cover, real LLRs (+3.42 white, -2.5 black), at
+"""`decode` time by number of wrong visible modules (0-6), no cover, real LLRs (+2.5 black, -3.42 white), at
 margins 2, 5 and 10 nats and order 6, for the plain, digits and pairs codes. Also the loss of the best codeword
 (nats): the margin is measured from it, so it sets how far the search must go. Run on z0.
 
@@ -29,7 +29,7 @@ for kind in ("plain", "pairs", "digits"):
             k = "pairs" if kind == "pairs" else "digits"
             data = (rng.integers(49, 59, SP.nd) if k == "digits" else rng.integers(130, 230, SP.nd)).tolist()
             cw = data + SP.parity(data)
-            y = llr_of(SP, np.where(grid(cw), -2.5, 3.42))
+            y = llr_of(SP, np.where(grid(cw), 2.5, -3.42))
             if wrong:
                 y[rng.choice(np.flatnonzero(y), wrong, replace=False)] *= -1
             Gm, w = G, np.zeros(G.shape[1], np.uint8)

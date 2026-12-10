@@ -29,7 +29,7 @@ def _basis(llr, Gb, order):
     if not 0 <= order <= 4:
         raise ValueError("order must be 0..4")
     reliabilities = np.abs(y)
-    hard_bits = (y < 0).astype(np.uint8)
+    hard_bits = (y > 0).astype(np.uint8)
     perm = np.argsort(-reliabilities, kind="stable")
     y_perm, hard_perm, rel_perm = y[perm], hard_bits[perm], reliabilities[perm]
     G_perm = Gb[:, perm].astype(np.uint8).copy()
@@ -184,7 +184,7 @@ def llr_of(sp, view):
 
 def regret_of(y, cw_bits):
     """Regret of one codeword (bits 0/1, (m,)) against LLRs y: 2 * sum |y| over the bits where they disagree."""
-    return float(2.0 * np.abs(y)[(y < 0).astype(np.uint8) != cw_bits].sum())
+    return float(2.0 * np.abs(y)[(y > 0).astype(np.uint8) != cw_bits].sum())
 
 
 def bits_of(cws):

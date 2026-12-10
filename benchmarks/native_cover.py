@@ -31,7 +31,7 @@ for kind in ("plain", "pairs", "digits"):
             rng = np.random.default_rng(s)
             data = (rng.integers(49, 59, SP.nd) if kind == "digits" else rng.integers(130, 230, SP.nd)).tolist()
             cw = data + SP.parity(data)
-            v = np.where(grid(cw), -2.5, 3.42)
+            v = np.where(grid(cw), 2.5, -3.42)
             v[:rows] = 0
             y = llr_of(SP, v)
             vis = np.flatnonzero(y)

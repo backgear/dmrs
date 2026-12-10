@@ -8,7 +8,7 @@ from ..regret import Candidate, _basis, _final_args, _final_scores, _table
 
 
 def decode_np(llr, Gb, order=3, top_k=5, *, sp=None, codeword_boost=None, final=None, max_final_boost=None):
-    """llr: (m,) positive = white = bit 0. Gb: (K, m) generator over GF(2). -> [Candidate(regret, codeword)].
+    """llr: (m,) positive = black = bit 1. Gb: (K, m) generator over GF(2). -> [Candidate(regret, codeword)].
 
     `codeword_boost` (None, an (nd, 256) table, or a callable `(index, byte) -> nats`) and `final` (a callable
     `text -> nats`, which needs `sp`) rank by adjusted regret; see docs/boosts.md. This reference scores every
@@ -36,7 +36,7 @@ def decode_np(llr, Gb, order=3, top_k=5, *, sp=None, codeword_boost=None, final=
         info = hard_sys[:K].copy()
         if comb: info[list(comb)] ^= 1
         cw_sys = (info @ G_sys) & 1
-        signs = np.where(cw_sys == 0, 1.0, -1.0)
+        signs = np.where(cw_sys == 1, 1.0, -1.0)
         regret = max_possible_score - float(np.dot(signs, y_sys))
         cw_orig = np.zeros(m, dtype=np.uint8); cw_orig[full_perm] = cw_sys
         cw = tuple(int(np.packbits(cw_orig[i * 8:(i + 1) * 8])[0]) for i in range(nc))

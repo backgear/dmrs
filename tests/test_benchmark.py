@@ -13,7 +13,7 @@ from dmrs.reference.regret import decode_np
 @pytest.mark.parametrize("top_k", [2, 5, 20, 200, 2000])
 def test_regret_benchmark(benchmark, backend, top_k):
     sp = spec(10)
-    view = np.where(sp.symbol("9006"), -2.5, 3.42)
+    view = np.where(sp.symbol("9006"), 2.5, -3.42)
     view[:5] = 0.0
     y, gb = llr_of(sp, view), gb_of(sp)
     benchmark.extra_info.update(size=10, order=2, top_k=top_k, top_cover=0.5)

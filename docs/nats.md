@@ -34,8 +34,8 @@ which possibilities we start with.
 What if we can see the left half? Here the visible squares come from `9006`,
 and the right half tells us nothing. If the visible squares were known perfectly,
 any code that disagreed with them would be impossible. But our reader does not
-claim perfect observations: it assigns finite weights, here −3 for black and
-+3 for white. **All possible codes still have nonzero likelihood under this
+claim perfect observations: it assigns finite weights, here +3 for black and
+−3 for white. **All possible codes still have nonzero likelihood under this
 model.** Most have vanishingly little likelihood compared with the best-fitting
 ones, but a disagreement makes them unlikely, not impossible.
 
@@ -96,8 +96,8 @@ The black square in the diagram is a simplification. In a photograph it might be
 faint ink, a shadow, or part of the cover. Rather than assert black and discard
 all the white alternatives, we give the square a **signed evidence weight**:
 
-- Positive favors white.
-- Negative favors black.
+- Positive favors black.
+- Negative favors white.
 - Zero contributes nothing either way.
 
 We use strengths around **+3 or −3 nats** as a convenient scale for clear modules.
@@ -105,7 +105,7 @@ The calibration is heuristic, not a measured error guarantee. Keeping useful
 weights around a few units makes them easier to read than tiny fractions; weak
 samples can still be well below 1.0. The current sampler's
 [endpoints are asymmetric](soft-matching-old.md#why-white-and-black-have-different-strengths):
-about +3.42 for white and −2.50 for black.
+about +2.50 for black and −3.42 for white.
 
 Every encoded module is scored by the same rule, whether it carries data or
 parity. A parity module does not receive an extra multiplier. The strength of the image evidence sets each module's weight: clear observations
@@ -117,7 +117,7 @@ A **nat** uses the natural logarithm; a bit uses base two. One bit is `ln(2)`,
 about 0.693 nats.
 
 The weights are used as log-likelihood ratios,
-`L = ln(P(white) / P(black))`. A weight of −3 represents a black preference of
+`L = ln(P(black) / P(white))`. A weight of +3 represents a black preference of
 `e^3`, about 20 to 1, under that model. A candidate choosing white at that square
 loses 3 nats relative to a candidate choosing black. It is not eliminated.
 A hidden square at zero costs neither candidate anything.

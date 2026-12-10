@@ -26,10 +26,10 @@ def digit_pairs(index, byte):
 
 
 def scene(size, text, cover, wrong, seed):
-    """A synthetic view: +3.42 white / -2.5 black, the top `cover` of rows hidden (zero), then `wrong` visible
+    """A synthetic view: +2.5 black / -3.42 white, the top `cover` of rows hidden (zero), then `wrong` visible
     modules flipped. "Corrupted" in docs/boosts.md is (hidden rows * size + wrong) / size**2."""
     sp = spec(size)
-    view = np.where(sp.symbol(text), -2.5, 3.42)
+    view = np.where(sp.symbol(text), 2.5, -3.42)
     view[:round(cover * size)] = 0
     y = llr_of(sp, view)
     rng = np.random.default_rng(seed)

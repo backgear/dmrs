@@ -28,7 +28,7 @@ def enumerate_all(y, Gb, order):
         info = hard[:K].copy()
         if comb: info[list(comb)] ^= 1
         cw = (info @ G) & 1
-        reg = total - float(np.dot(np.where(cw == 0, 1.0, -1.0), ys))
+        reg = total - float(np.dot(np.where(cw == 1, 1.0, -1.0), ys))
         out.append((cost, comb, reg, cw.tobytes()))
     return K, m, hard, ys, out
 
@@ -50,7 +50,7 @@ def run(size, cover, wrong, order, top_k, trials, rng, dmin=None):
     res = []
     for _ in range(trials):
         t = f"{int(rng.integers(100000)):05d}" if size > 10 else f"{int(rng.integers(10000)):04d}"
-        v = np.where(sp.symbol(t), -2.5, 3.42)
+        v = np.where(sp.symbol(t), 2.5, -3.42)
         v[:round(cover * size)] = 0
         y = llr_of(sp, v)
         vis = np.flatnonzero(y)

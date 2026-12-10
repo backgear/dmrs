@@ -40,7 +40,7 @@ def test_steps_set_aside_fewer_modules_under_the_tape(tape):
     inner[1:-1, 1:-1] = True
     for evidence in ("maps", "steps"):
         w = place.weights(evidence)
-        wrong = inner & (w != 0) & ((w > 0) == truth)
+        wrong = inner & (w != 0) & ((w < 0) == truth)
         assert wrong.sum() <= 2, evidence
     assert (place.weights("steps")[inner] == 0).sum() < 0.5 * (place.weights("maps")[inner] == 0).sum()
 
@@ -54,7 +54,7 @@ def test_steps_read_a_clean_label_at_any_quarter_turn(k):
     seen = w != 0
     seen[0] = seen[-1] = seen[:, 0] = seen[:, -1] = False
     assert seen.sum() >= 60
-    assert ((w[seen] > 0) == ~truth[seen]).all()
+    assert ((w[seen] > 0) == truth[seen]).all()
     assert place.verify("9006", evidence="steps") == "yes"
 
 

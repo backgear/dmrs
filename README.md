@@ -80,6 +80,10 @@ Does it say 9006? yes
 For your own image, change the path, symbol size, center, and square width.
 Most codes have a full left border; leave out `left_bar=False` for those.
 
+Module evidence from `Place.weights` and `Maps.read` is signed log-odds: positive for
+black, negative for white, zero for unknown. This matches the Data Matrix rule that a
+dark module is a one.
+
 ## When the image is ambiguous
 
 A covered square contributes no evidence. If several texts fit what remains,

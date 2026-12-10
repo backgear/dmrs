@@ -3,45 +3,45 @@
 <rect width="508" height="146" fill="white"/>
 <text x="180.0" y="15" font-size="11" fill="#444" text-anchor="middle">0</text>
 <rect x="164" y="22" width="32" height="32" fill="rgb(12,12,12)" stroke="#999" stroke-width="0.5"/>
-<text x="180.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
+<text x="180.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
 <rect x="164" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="212.0" y="15" font-size="11" fill="#444" text-anchor="middle">1</text>
 <rect x="196" y="22" width="32" height="32" fill="rgb(243,243,243)" stroke="#999" stroke-width="0.5"/>
-<text x="212.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
+<text x="212.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
 <rect x="196" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="244.0" y="15" font-size="11" fill="#444" text-anchor="middle">2</text>
 <rect x="228" y="22" width="32" height="32" fill="rgb(12,12,12)" stroke="#999" stroke-width="0.5"/>
-<text x="244.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
+<text x="244.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
 <rect x="228" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="276.0" y="15" font-size="11" fill="#444" text-anchor="middle">3</text>
 <rect x="260" y="22" width="32" height="32" fill="rgb(243,243,243)" stroke="#999" stroke-width="0.5"/>
-<text x="276.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
+<text x="276.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
 <rect x="260" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="308.0" y="15" font-size="11" fill="#444" text-anchor="middle">4</text>
 <rect x="292" y="22" width="32" height="32" fill="rgb(186,186,186)" stroke="#999" stroke-width="0.5"/>
 <rect x="293.5" y="23.5" width="29" height="29" fill="none" stroke="#d62728" stroke-width="3"/>
-<text x="308.0" y="70" font-size="11" font-family="monospace" fill="#d62728" text-anchor="middle">+1</text>
+<text x="308.0" y="70" font-size="11" font-family="monospace" fill="#d62728" text-anchor="middle">-1</text>
 <rect x="292" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="308.0" y="105.0" font-size="14" font-family="monospace" fill="#d62728" text-anchor="middle">1</text>
 <text x="340.0" y="15" font-size="11" fill="#444" text-anchor="middle">5</text>
 <rect x="324" y="22" width="32" height="32" fill="rgb(243,243,243)" stroke="#999" stroke-width="0.5"/>
-<text x="340.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
+<text x="340.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
 <rect x="324" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="372.0" y="15" font-size="11" fill="#444" text-anchor="middle">6</text>
 <rect x="356" y="22" width="32" height="32" fill="rgb(12,12,12)" stroke="#999" stroke-width="0.5"/>
-<text x="372.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
+<text x="372.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
 <rect x="356" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="404.0" y="15" font-size="11" fill="#444" text-anchor="middle">7</text>
 <rect x="388" y="22" width="32" height="32" fill="rgb(243,243,243)" stroke="#999" stroke-width="0.5"/>
-<text x="404.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
+<text x="404.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
 <rect x="388" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="436.0" y="15" font-size="11" fill="#444" text-anchor="middle">8</text>
 <rect x="420" y="22" width="32" height="32" fill="rgb(12,12,12)" stroke="#999" stroke-width="0.5"/>
-<text x="436.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
+<text x="436.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
 <rect x="420" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="468.0" y="15" font-size="11" fill="#444" text-anchor="middle">9</text>
 <rect x="452" y="22" width="32" height="32" fill="rgb(243,243,243)" stroke="#999" stroke-width="0.5"/>
-<text x="468.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">+3</text>
+<text x="468.0" y="70" font-size="11" font-family="monospace" fill="#333" text-anchor="middle">-3</text>
 <rect x="452" y="84" width="32" height="32" fill="#fff" stroke="#999" stroke-width="0.5"/>
 <text x="158" y="105.0" font-size="14" font-family="monospace" text-anchor="end">regret = 2 × sum(</text>
 <text x="488" y="105.0" font-size="14" font-family="monospace">)</text>

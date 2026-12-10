@@ -72,7 +72,7 @@ def test_turn_scores_pick_the_quarter_turn_of_a_turned_label():
     from dmrs.border import border
 
     sp = spec(10)
-    base = np.where(sp.border(), -2.5, 3.42)  # border only; the interior stays neutral
+    base = np.where(sp.border(), 2.5, -3.42)  # border only; the interior stays neutral
     base[1:-1, 1:-1] = 0
     edge = border(10)
     for k in range(4):

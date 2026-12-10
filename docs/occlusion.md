@@ -19,7 +19,7 @@ modules remain. The decoder sorts bits by confidence and builds its guess from t
 most reliable 24; a hidden bit sorts last, and when many are hidden, ties among them
 leave the guess underdetermined.
 
-Measured on synthetic 10×10 views (top rows hidden, real LLRs +3.42 white and −2.5
+Measured on synthetic 10×10 views (top rows hidden, real LLRs +2.5 black and −3.42
 black; four modules wrong at 30% cover, two at 50% and 70%), 100 views per row,
 default `decode`. "Best" counts views where the true codeword is first; "list" is
 the mean number of codewords within 10 nats ([nats and margin](nats.md) has the rest):
@@ -67,7 +67,7 @@ out a long way.
 ## What a wrong module costs
 
 A wrong module costs its |log-odds| in nats, and the best codeword's loss is the sum
-over the wrong modules it disagrees with: about 3 nats each at +3.42/−2.5. That has
+over the wrong modules it disagrees with: about 3 nats each at +2.5/−3.42. That has
 two effects.
 
 - **The truth stays first.** In the clean-evidence rows of the benchmark, with up to

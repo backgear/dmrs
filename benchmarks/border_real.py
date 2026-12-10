@@ -62,7 +62,7 @@ def scan(img, c, straight=False):
     A = similarity(x, y, pitch, deg)
     e = scanner.samples_affine(A)[0]
     edge = border(size)
-    kind = np.where(e == 0, "gray", np.where((e < 0) == edge.black, "ok", "wrong"))
+    kind = np.where(e == 0, "gray", np.where((e > 0) == edge.black, "ok", "wrong"))
     return dict(img=img, turned=turned, tried=len(xs) * len(rows), score=score, pitch=pitch, deg=deg, x=x, y=y, margin=margin, kind=kind, A=A[0], edge=edge, rows=rows)
 
 

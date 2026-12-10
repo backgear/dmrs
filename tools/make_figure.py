@@ -47,7 +47,7 @@ def main():
     shades = (255, 192, 128, 64, 0)
     # Bin by the same channel conversion used for the legend, not by inverse
     # posterior probabilities (those differ under the asymmetric channel).
-    bins = np.searchsorted(-edges[1:-1], -weights)
+    bins = np.searchsorted(edges[1:-1], weights)
     cx, cy, scale = found.at
     pitch = module_px * scale
     overlay = image.copy()
@@ -89,7 +89,7 @@ def main():
             label = f"d{k}" if k < sp.nd else f"p{k - sp.nd}"
             ink = (255,) * 3 if shade < 100 else (40,) * 3
             cv2.putText(grid, label, (x + 5, yy + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.42, ink, 1, cv2.LINE_AA)
-            if value != 0 and (value < 0) != truth[row, col]:
+            if value != 0 and (value > 0) != truth[row, col]:
                 cv2.rectangle(grid, (x + 2, yy + 2), (x + cell - 3, yy + cell - 3), orange, 2)
     height, width = 565, 1000
     figure = np.full((height, width, 3), 255, np.uint8)
@@ -99,7 +99,7 @@ def main():
     cv2.putText(figure, "label F: current sampling, decoded 9006", (4, 20), font, 0.5, (0,) * 3, 1, cv2.LINE_AA)
     cv2.putText(figure, "signed module evidence: data / parity", (630, 20), font, 0.5, (0,) * 3, 1, cv2.LINE_AA)
     neutral = int((y == 0).sum())
-    weak = int(((y != 0) & (y < edges[2]) & (y > edges[3])).sum())
+    weak = int(((y != 0) & (y > edges[2]) & (y < edges[3])).sum())
     cv2.putText(figure, f"{len(y) - neutral} interior squares contribute; {weak} low confidence", (570, 400), font, 0.46, (0,) * 3, 1, cv2.LINE_AA)
     cv2.putText(figure, "Red grid: sampled geometry. Blue: fixed border. Orange: disagrees. Hatch: low confidence.", (4, 505), font, 0.46, blue, 1, cv2.LINE_AA)
     yy = 530

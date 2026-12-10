@@ -28,7 +28,7 @@ for order in range(2, 7):
     for rep in range(a.reps):
         t = 0.0
         for s in range(a.views):
-            y = np.random.default_rng(s).normal(0, 3, n)
+            y = -np.random.default_rng(s).normal(0, 3, n)
             t0 = time.perf_counter()
             c, e = decode(SP, y, order, None, 20, 1)
             t += time.perf_counter() - t0

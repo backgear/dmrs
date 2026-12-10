@@ -28,10 +28,11 @@ def test_original_sample():
     # cancellation noise as a meaningful ordering within ties.
     canonical = lambda rows: sorted(rows, key=lambda row: (round(row[0], 9), row[1]))
     original = oracle.decode_osd(oracle.llr, max_order=3, top_k=3000)
-    reference = decode_np(oracle.llr, gb_of(sp), order=3, top_k=3000)
+    # The oracle is the original method, kept as written: positive white. dmrs takes positive black.
+    reference = decode_np(-oracle.llr, gb_of(sp), order=3, top_k=3000)
     assert_same(canonical(reference), canonical(original))
     for threads in (1, 2):
-        got, examined = decode(sp, oracle.llr.reshape(-1), max_order=3, margin=None, limit=100, threads=threads)
+        got, examined = decode(sp, -oracle.llr.reshape(-1), max_order=3, margin=None, limit=100, threads=threads)
         assert_same(got, reference[:100])
         assert examined > 0
 
@@ -70,7 +71,7 @@ def test_native_matches_reference(size, kind, threads):
 ])
 def test_observed_errors_are_not_the_osd_order(size, cover, wrong, flips, order, rank):
     sp = spec(size)
-    view = np.where(sp.symbol("9006"), -2.5, 3.42)
+    view = np.where(sp.symbol("9006"), 2.5, -3.42)
     view[:round(cover * size)] = 0
     y = llr_of(sp, view)
     rng = np.random.default_rng(1000 * size + wrong)
@@ -87,7 +88,7 @@ def test_llr_hidden_and_channel_direction():
     sp = spec(10)
     view = np.zeros((10, 10))
     np.testing.assert_array_equal(llr_of(sp, view), 0)
-    for value, sign in [(0, 1), (1, -1)]:
+    for value, sign in [(0, -1), (1, 1)]:
         view[:] = from_probability(value)
         assert (llr_of(sp, view) * sign > 0).all()
 
@@ -147,7 +148,7 @@ def test_known_bits_match_filtering_the_plain_search(kind, wrong):
     rng = np.random.default_rng(5 + wrong)
     data = (rng.integers(49, 59, 3) if kind == "digits" else rng.integers(130, 230, 3)).tolist()
     cw = data + sp.parity(data)
-    y = np.where(bits_of(cw) == 1, -3.0, 3.0).astype(float)
+    y = np.where(bits_of(cw) == 1, 3.0, -3.0).astype(float)
     y[rng.choice(64, wrong, replace=False)] *= -1
     known = {}
     for i in range(3):

@@ -33,7 +33,7 @@ def make_views(size, cover, wrong, n, shrink=1.0):
     out = []
     for _ in range(n):
         text = "".join(map(str, rng.integers(0, 10, min(2 * (sp.nd - 1), 12))))
-        v = np.where(sp.symbol(text), -2.5, 3.42)
+        v = np.where(sp.symbol(text), 2.5, -3.42)
         v[:round(cover * size)] = 0
         y = llr_of(sp, v)
         for i in rng.choice(np.flatnonzero(y), wrong, replace=False):

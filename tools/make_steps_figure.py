@@ -110,7 +110,7 @@ def evidence_svg(place):
                 elif e == 0:
                     fill = "#cfe3f5"
                 else:
-                    v = round(255 / (1 + np.exp(-np.clip(e, -30, 30))))
+                    v = round(255 / (1 + np.exp(np.clip(e, -30, 30))))
                     fill = f"rgb({v},{v},{v})"
                 out.append(f'<rect x="{x0 + c * cell}" y="{top + r * cell}" width="{cell}" height="{cell}" '
                            f'fill="{fill}" stroke="#bbb" stroke-width="0.3"/>')

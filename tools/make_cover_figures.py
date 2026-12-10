@@ -3,7 +3,7 @@
     python tools/make_cover_figures.py
 
 Writes docs/_static/cover-wrong.svg, cover-levels.svg and margin-codes.svg. The views are synthetic 10x10
-codes (digit pairs 130..229), real-valued evidence (+3.42 white, -2.5 black), top rows hidden, and some
+codes (digit pairs 130..229), real-valued evidence (+2.5 black, -3.42 white), top rows hidden, and some
 visible modules wrong. Every number is computed here by `decode`; nothing is copied from a log.
 """
 from pathlib import Path
@@ -35,7 +35,7 @@ def view(kind, cover, wrong, seed):
     rng = np.random.default_rng(seed)
     data = (rng.integers(130, 230, SP.nd) if kind == "pairs" else rng.integers(49, 59, SP.nd)).tolist()
     cw = data + SP.parity(data)
-    v = np.where(grid(cw), -2.5, 3.42)
+    v = np.where(grid(cw), 2.5, -3.42)
     v[:round(cover * 10)] = 0
     y = llr_of(SP, v)
     wrong_ids = []
@@ -74,7 +74,7 @@ def rects(v, wrong_ids, x0, y0, cell=CELL):
     for r in range(SP.size):
         for c in range(SP.size):
             e = v[r, c]
-            fill = "#bdbdbd" if e == 0 else ("#fff" if e > 0 else "#222")
+            fill = "#bdbdbd" if e == 0 else ("#222" if e > 0 else "#fff")
             stroke = "#d62728" if (r, c) in flipcells else "#999"
             w = 3.5 if (r, c) in flipcells else 0.5
             s.append(f'<rect x="{x0 + c * cell}" y="{y0 + r * cell}" width="{cell}" height="{cell}" fill="{fill}" '

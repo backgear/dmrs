@@ -69,7 +69,7 @@ def main():
                 error = np.linalg.norm(np.array(place.center) - center) / pitch
                 pitch_error = abs(place.module_px / pitch - 1)
                 weights = place.weights()
-                agreement = np.mean(((weights < 0) == symbol) & (weights != 0)) * 100
+                agreement = np.mean(((weights > 0) == symbol) & (weights != 0)) * 100
                 hit = error <= .25 and pitch_error <= .03 and place.turn == quarter
                 rows[strategy].append((hit, ms, error, pitch_error * 100, agreement))
         for strategy, results in rows.items():

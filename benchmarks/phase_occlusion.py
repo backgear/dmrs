@@ -120,7 +120,7 @@ def main():
                     pitch_error = abs(place.module_px / pitch - 1)
                     center_hit, pitch_hit, turn_hit = center_error <= .25, pitch_error <= .03, place.turn == quarter
                     hit = center_hit and pitch_hit and turn_hit
-                    correct = ((weights < 0) == symbol) & (weights != 0)
+                    correct = ((weights > 0) == symbol) & (weights != 0)
                     result = dict(case, seed=seed, strategy=strategy, ms=ms, hit=hit,
                                   center_error=center_error, pitch_error=pitch_error,
                                   center_hit=center_hit, pitch_hit=pitch_hit, turn_hit=turn_hit,

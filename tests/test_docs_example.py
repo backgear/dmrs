@@ -53,7 +53,7 @@ def test_soft_match_page_examples(monkeypatch):
     page = (SAVED_EXAMPLES / "soft-match.md").read_text()
     for block in re.findall(r"```python\n(.*?)```", page, flags=re.S):
         exec(compile(block, str(SAVED_EXAMPLES / "soft-match.md"), "exec"), namespace)
-    assert -0.063 < namespace["llr"] < -0.061
+    assert 0.061 < namespace["llr"] < 0.063
     assert namespace["text"] == "9006"
 
 
@@ -132,7 +132,7 @@ def test_ranking_pages_examples(monkeypatch):
         "dmrs": dmrs,
         "image": image,
         "sp": sp,
-        "weights": np.where(sp.symbol("9006"), -2.5, 3.42),
+        "weights": np.where(sp.symbol("9006"), 2.5, -3.42),
         "actual_label_texts": ["9006", "1234", "5678"],
     }
     for name in ("decode.md", "verify.md", "boosts.md"):

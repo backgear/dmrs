@@ -92,4 +92,4 @@ def test_chroma_max_sets_aside_dark_colored_patch_but_not_ink():
     blue = maps.read(np.array([[25]]), np.array([[45]]), 10.0)[0, 0]
     ink = maps.read(np.array([[115]]), np.array([[45]]), 10.0)[0, 0]
     assert blue == 0.0
-    assert ink < 0.0
+    assert ink > 0.0

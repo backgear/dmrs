@@ -24,7 +24,7 @@ for order in (2, 3, 4):
         t = 0.0
         for s in range(a.views):
             rng = np.random.default_rng(s)
-            y = rng.normal(0, 3, n)  # fixed noisy views, the same for every build
+            y = -rng.normal(0, 3, n)  # fixed noisy views, the same for every build
             t0 = time.perf_counter()
             c, e = decode(SP, y, order, None, 20, 1)
             t += time.perf_counter() - t0

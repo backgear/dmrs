@@ -18,9 +18,9 @@ def test_zero_contributes_nothing_everywhere():
 
 def test_small_weights_are_not_erased():
     black, white = log_scores(np.array([0.05, -0.05, 0.0]))
-    np.testing.assert_allclose(white - black, [0.05, -0.05, 0.0], atol=1e-15)
-    assert black[0] < 0 < white[0]
-    assert white[1] < 0 < black[1]
+    np.testing.assert_allclose(black - white, [0.05, -0.05, 0.0], atol=1e-15)
+    assert white[0] < 0 < black[0]
+    assert black[1] < 0 < white[1]
 
 
 def test_score_differences_equal_half_regret_differences():
@@ -46,6 +46,6 @@ def test_nonfinite_is_not_an_unseen_sentinel(value):
 
 def test_probability_adapter_keeps_demo_weights_at_the_boundary():
     y = from_probability(np.array([0.0, 0.5, 1.0]))
-    np.testing.assert_allclose(y, np.log([0.92 / 0.03, 1.0, 0.08 / 0.97]), atol=1e-15)
-    assert y[0] > 0 and y[1] == 0 and y[2] < 0
+    np.testing.assert_allclose(y, np.log([0.03 / 0.92, 1.0, 0.97 / 0.08]), atol=1e-15)
+    assert y[0] < 0 and y[1] == 0 and y[2] > 0
     assert abs(y[0]) != abs(y[2])

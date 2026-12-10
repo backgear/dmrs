@@ -75,7 +75,7 @@ formatting changes.
 
 - Image arrays use OpenCV BGR order. Grid coordinates are `(row, col)`; image
   centers are `(x, y)`. Module indices are centered with `index - size/2 + 0.5`.
-- Evidence is positive for white, negative for black, and exactly zero for
+- Evidence is positive for black, negative for white, and exactly zero for
   unknown or rejected patches. A covered module contributes no evidence.
 - Keep Python and native sampling consistent: ties-to-even pixel rounding,
   clipped integral-image windows, rejection thresholds, and score calibration.

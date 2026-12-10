@@ -5,7 +5,7 @@ A hard reader counts one error either way. A soft reader charges less for
 contradicting this faint square than for contradicting a clear one.
 
 `dmrs` stores a signed **log-likelihood ratio** (LLR),
-`L = ln(P(white) / P(black))`. Positive favors white, negative favors black,
+`L = ln(P(black) / P(white))`. Positive favors black, negative favors white,
 and zero gives neither color an advantage. The values are finite; there is no
 NaN sentinel for a hidden module.
 
@@ -18,7 +18,7 @@ disagreement cost. Hidden modules have `L=0`, so either proposed color is free.
 ![Top border row: column 4 prints black but its sample prefers white](_static/llr-top-row.svg)
 
 For example, the top border should alternate black and white. Give column 4 a
-wrong white preference of +1, and every other cell a correct weight of magnitude 3.
+wrong white preference of −1, and every other cell a correct weight of magnitude 3.
 You and I can tell the row alternates, and read the gray at column 4 as a faded
 black. The evidence is supplied by the soft matcher, which thinks (weakly) that
 column 4 is white.
@@ -27,8 +27,8 @@ column 4 is white.
 import numpy as np
 
 printed = np.array([1, 0, 1, 0, 1, 0, 1, 0, 1, 0])  # 1 = black
-llr = np.array([-3, +3, -3, +3, +1, +3, -3, +3, -3, +3.0])
-hard = (llr < 0).astype(np.uint8)
+llr = np.array([+3, -3, +3, -3, -1, -3, +3, -3, +3, -3.0])
+hard = (llr > 0).astype(np.uint8)
 cost_nats = np.abs(llr)[printed != hard].sum()
 regret = 2 * cost_nats
 assert cost_nats == 1.0
@@ -46,7 +46,7 @@ The decoder computes the same comparison as a correlation:
 regret = sum(abs(L)) - sum(sign_of_candidate * L)
 ```
 
-Here the candidate sign is +1 for white and −1 for black. A matching sample
+Here the candidate sign is +1 for black and −1 for white. A matching sample
 subtracts its full magnitude back out. A mismatch instead adds that magnitude,
 so **regret is twice the disagreement cost in nats**.
 
@@ -94,8 +94,8 @@ and much larger worst cases. The returned list is limited by that order and by
 The border scorer compares a proposed color with chance. For one module:
 
 ```text
-black score = ln(2) - log(1 + exp(+L))
-white score = ln(2) - log(1 + exp(-L))
+black score = ln(2) - log(1 + exp(-L))
+white score = ln(2) - log(1 + exp(+L))
 ```
 
 At zero both scores are zero. A strong match approaches `ln(2)` nats; a strong

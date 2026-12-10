@@ -1,6 +1,6 @@
 """Rank grid hypotheses by fixed-border evidence, independent of the text.
 
-Every view uses signed log-odds: positive white, negative black, zero neutral.
+Every view uses signed log-odds: positive black, negative white, zero neutral.
 """
 
 from __future__ import annotations

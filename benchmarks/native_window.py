@@ -33,7 +33,7 @@ def views(kind, cover, wrong):
         k = "pairs" if kind == "pairs" else "digits"
         data = (rng.integers(49, 59, SP.nd) if k == "digits" else rng.integers(130, 230, SP.nd)).tolist()
         cw = data + SP.parity(data)
-        v = np.where(grid(cw), -2.5, 3.42)
+        v = np.where(grid(cw), 2.5, -3.42)
         v[:round(cover * 10)] = 0
         y = llr_of(SP, v)
         if wrong:

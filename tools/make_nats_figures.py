@@ -20,7 +20,7 @@ SP = spec(10)
 
 def example():
     truth = SP.symbol("9006")
-    weights = np.where(truth, -3., 3.)
+    weights = np.where(truth, 3., -3.)
     weights[1:9, 5:9] = 0.
     matches, examined = decode(SP, llr_of(SP, weights), max_order=6, margin=10., limit=1000)
     return truth, weights, matches, examined
@@ -45,7 +45,7 @@ def minimal_examples():
     for count in (24, 23):
         weights = np.zeros((10, 10))
         rr, cc = np.array(selected[:count]).T
-        weights[rr, cc] = np.where(truth[rr, cc], -3., 3.)
+        weights[rr, cc] = np.where(truth[rr, cc], 3., -3.)
         matches, examined = decode(SP, llr_of(SP, weights), max_order=6, margin=10., limit=5000)
         examples.append((count, weights, matches, examined))
     return examples

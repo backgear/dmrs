@@ -115,7 +115,7 @@ class Place:
         return self._estimate + float(np.degrees(np.arctan2(self._A[1, 0], self._A[0, 0])))
 
     def weights(self, evidence: str = "maps", contrast: float = 2.0) -> np.ndarray:
-        """(size, size) signed log-odds in the code's own orientation: positive white, negative black, zero unknown.
+        """(size, size) signed log-odds in the code's own orientation: positive black, negative white, zero unknown.
 
         `evidence="maps"` judges each module against its local white (`dmrs.sampling.Maps`). `evidence="steps"`
         reads the dark-light transitions across module boundaries instead (`dmrs.steps`): slower, but it reads
@@ -265,8 +265,8 @@ def _report(scan, size, A, turn, left_bar, score, margin, bar=0.0) -> BorderRepo
     samples = scan.samples_affine(A)[0]
     expect = np.rot90(spec(size).border(), turn)[scan.border.rows, scan.border.cols] if left_bar else scan.border.black
     seen = samples != 0
-    agree = int((seen & ((samples < 0) == expect)).sum())
-    wrong = int((seen & ((samples < 0) != expect)).sum())
+    agree = int((seen & ((samples > 0) == expect)).sum())
+    wrong = int((seen & ((samples > 0) != expect)).sum())
     return BorderReport(float(score), agree, int((~seen).sum()), wrong, float(margin), float(bar))
 
 

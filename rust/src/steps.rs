@@ -359,7 +359,7 @@ fn loglik(ev: &Evidence) -> Vec<[[f64; 2]; 2]> {
         .collect()
 }
 
-/// Loopy sum-product over the module grid; returns white-minus-black log-odds per module.
+/// Loopy sum-product over the module grid; returns black-minus-white log-odds per module.
 fn propagate(pairs: &[(usize, usize)], ll: &[[[f64; 2]; 2]], unary: &[[f64; 2]]) -> Vec<f64> {
     let m = pairs.len();
     let mut fwd = vec![[0.0f64; 2]; m];
@@ -402,10 +402,10 @@ fn propagate(pairs: &[(usize, usize)], ll: &[[[f64; 2]; 2]], unary: &[[f64; 2]])
             }
         }
     }
-    incoming(&fwd, &back).iter().map(|x| x[1] - x[0]).collect()
+    incoming(&fwd, &back).iter().map(|x| x[0] - x[1]).collect()
 }
 
-/// (n*n) row-major log-odds, positive white, as `dmrs.steps.step_weights` returns them.
+/// (n*n) row-major log-odds, positive black, as `dmrs.steps.step_weights` returns them.
 pub fn weights(ev: &Evidence, n: usize, border: &[bool]) -> Vec<f64> {
     let (pairs, _) = edges(n);
     let ll = loglik(ev);
@@ -715,7 +715,7 @@ mod tests {
         for r in 1..n - 1 {
             for c in 1..n - 1 {
                 let x = out[r * n + c];
-                assert!(x != 0.0 && (x > 0.0) == white(r, c), "module ({r}, {c}) = {x}");
+                assert!(x != 0.0 && (x < 0.0) == white(r, c), "module ({r}, {c}) = {x}");
             }
         }
     }

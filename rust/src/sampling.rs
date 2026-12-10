@@ -153,7 +153,7 @@ impl NativeMaps {
         let q = 1.0 / (1.0 + ((normalized - 0.5) / 0.09).exp());
         let one = q * 0.97 + (1.0 - q) * 0.03;
         let zero = q * 0.08 + (1.0 - q) * 0.92;
-        (zero.ln() - one.ln()).clamp(-20.0, 20.0)
+        (one.ln() - zero.ln()).clamp(-20.0, 20.0)
     }
 
     /// Best border score over the ring's turns (the first on ties), and that turn. Samples are read once.
@@ -168,7 +168,7 @@ impl NativeMaps {
             let s: f64 = llr
                 .iter()
                 .zip(black)
-                .map(|(&l, &b)| std::f64::consts::LN_2 - softplus(if b { l } else { -l }))
+                .map(|(&l, &b)| std::f64::consts::LN_2 - softplus(if b { -l } else { l }))
                 .sum();
             if s > best.0 {
                 best = (s, k);
@@ -229,7 +229,7 @@ impl NativeMaps {
                 let x = a[0] * col + a[1] * row + a[2];
                 let y = a[3] * col + a[4] * row + a[5];
                 let llr = self.sample(x, y, pitch);
-                std::f64::consts::LN_2 - softplus(if black { llr } else { -llr })
+                std::f64::consts::LN_2 - softplus(if black { -llr } else { llr })
             })
             .sum()
     }
@@ -344,7 +344,7 @@ impl NativeMaps {
                     );
                     for k in 0..if left_bar { 4 } else { 1 } {
                         scores[k] +=
-                            std::f64::consts::LN_2 - softplus(if expect[k] { llr } else { -llr });
+                            std::f64::consts::LN_2 - softplus(if expect[k] { -llr } else { llr });
                     }
                 }
                 let mut k = 0;

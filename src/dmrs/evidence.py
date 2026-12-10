@@ -1,4 +1,4 @@
-"""Score signed module evidence: positive white, negative black, zero neutral."""
+"""Score signed module evidence: positive black, negative white, zero neutral."""
 
 import numpy as np
 
@@ -20,7 +20,7 @@ def from_probability(p_black):
         raise ValueError("probabilities must be finite and in [0, 1]")
     one = q * (1 - P_WHITE_IF_BLACK) + (1 - q) * P_WHITE_IF_BLACK
     zero = q * P_BLACK_IF_WHITE + (1 - q) * (1 - P_BLACK_IF_WHITE)
-    return np.clip(np.log(zero) - np.log(one), -20.0, 20.0)
+    return np.clip(np.log(one) - np.log(zero), -20.0, 20.0)
 
 
 def validate(view):
@@ -38,7 +38,7 @@ def log_scores(view):
     large finite inputs. Their difference is the input log-odds.
     """
     y = validate(view)
-    return np.log(2.0) - np.logaddexp(0.0, y), np.log(2.0) - np.logaddexp(0.0, -y)
+    return np.log(2.0) - np.logaddexp(0.0, -y), np.log(2.0) - np.logaddexp(0.0, y)
 
 
 def border_score(view, *, left_bar=True):

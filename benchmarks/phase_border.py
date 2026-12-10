@@ -44,7 +44,7 @@ def main():
     samples = scan.samples_affine(affine)
     # Check the photograph too, not only synthetic native/reference tests.
     np.testing.assert_allclose(native_scores, scan.border.score_samples(samples), atol=1e-8)
-    wrong = (samples != 0) & ((samples < 0) != scan.border.black)
+    wrong = (samples != 0) & ((samples > 0) != scan.border.black)
     j = int(np.argmax(native_scores))
     cell = (scan.border.rows == 0) & (scan.border.cols == 4)
     print(f"fine sweep: {len(affine)} candidates; best score={native_scores[j]:.6f}; "

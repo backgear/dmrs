@@ -99,7 +99,7 @@ def _propagate(pairs, ll, unary, iters=60, damp=0.5):
     inc = unary.copy()
     np.add.at(inc, b, fwd)
     np.add.at(inc, a, back)
-    return inc[:, 1] - inc[:, 0]
+    return inc[:, 0] - inc[:, 1]
 
 
 def _row_percentile(a, count, q):
@@ -121,7 +121,7 @@ def step_evidence(planes, cover, affine, size, border, contrast=2.0):
     `planes` (3, H, W) float32 blurred log brightness per channel; `cover` (H, W) float32 mask; `border`
     (n, n) bool, the fixed pattern in the grid's orientation (True = black). -> (step, scale, noise, kept,
     region, weights): per boundary in `_edges` order, per module (int8: 1 covered, 0 clear, -1 cut), and the
-    (n, n) log-odds, positive white, zero where nothing was measured or on the border.
+    (n, n) log-odds, positive black, zero where nothing was measured or on the border.
     """
     planes, cov = np.asarray(planes), np.asarray(cover)
     A, n, border = np.asarray(affine, float), size, np.asarray(border)

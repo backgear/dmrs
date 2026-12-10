@@ -46,7 +46,7 @@ neighbor, which fixes the next, and so on inward. `dmrs` does this by loopy beli
 propagation over the module grid: each boundary contributes a likelihood for the
 four color pairs of its two modules, and the border contributes strong priors. The
 result is a log-odds value per module with the same sign convention as
-[soft matching](soft-matching.md): positive white, negative black, zero unknown.
+[soft matching](soft-matching.md): positive black, negative white, zero unknown.
 
 Each step is scaled by the **contrast** of nearby boundaries, measured separately on
 each side of the cover's edge: the step size that counts as a full transition under

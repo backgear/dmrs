@@ -89,7 +89,7 @@ class Maps:
 
 
 def soft_sampler(rect: np.ndarray, module_px: float, size: int = 10, *, maps: Maps | None = None):
-    """Return sample(cx, cy, scale): positive white, negative black, zero neutral.
+    """Return sample(cx, cy, scale): positive black, negative white, zero neutral.
 
     Pass prepared maps to reuse image work across different grid sizes. Their
     original preparation pitch may differ from the sampling pitch here.

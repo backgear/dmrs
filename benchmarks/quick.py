@@ -15,7 +15,7 @@ from dmrs.reference.regret import decode_np
 def make_view(size, cover, wrong):
     """Use the same seeded observed-bit errors for every backend and order."""
     sp = spec(size)
-    view = np.where(sp.symbol("9006"), -2.5, 3.42)
+    view = np.where(sp.symbol("9006"), 2.5, -3.42)
     view[:round(cover * size)] = 0
     y = llr_of(sp, view)
     rng = np.random.default_rng(1000 * size + wrong)

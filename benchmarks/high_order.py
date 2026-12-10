@@ -4,7 +4,7 @@
     python benchmarks/high_order.py need  --trials 200    # basis flips the truth needs
     python benchmarks/high_order.py prior --size 12       # prefilters against plain enumeration
 
-Views are built as in benchmarks/deadline.py: weights +3.42 white and -2.5 black, the top
+Views are built as in benchmarks/deadline.py: weights +2.5 black and -3.42 white, the top
 `round(cover * size)` rows hidden, `wrong` random visible bits made wrong. The text is a random
 six-digit label (three digit pairs, then pads) rather than the fixed "9006".
 """
@@ -28,7 +28,7 @@ def make(size, cover, wrong, seed, digits=6):
     sp = spec(size)
     rng = np.random.default_rng(seed)
     text = "".join(map(str, rng.integers(0, 10, digits)))
-    v = np.where(sp.symbol(text), -2.5, 3.42)
+    v = np.where(sp.symbol(text), 2.5, -3.42)
     v[:round(cover * size)] = 0
     y = llr_of(sp, v)
     if wrong:
@@ -154,7 +154,7 @@ def aligned_table(trials):
                     G2, y2, keep, w = h.shorten(G, y, h.known_bits(sp, 3, "pairs"))
                     cp = truth ^ w
                     fr.append(h.need(G2, y2, cp)["F"])
-                    hard = (y2 < 0).astype(np.uint8)
+                    hard = (y2 > 0).astype(np.uint8)
                     fd.append(int((hard[keep] != cp[keep]).sum()))  # data bits, hard decisions
                 f = lambda xs: "/".join(f"{pct(xs, q):.0f}" for q in (50, 90, 100))
                 print(f"| {size} | {cover:.0%} | {wrong} | {f(fr)} | {f(fd)} |", flush=True)
@@ -182,7 +182,7 @@ def bytes_table(trials):
                         text = "".join(map(str, rng.integers(0, 10, n)))
                     else:
                         text = "".join(rng.choice(list("ABCDEFGHJKLMNPQRSTUVWXYZ"), 3))
-                    v = np.where(sp.symbol(text), -2.5, 3.42)
+                    v = np.where(sp.symbol(text), 2.5, -3.42)
                     v[:round(cover * size)] = 0
                     y = llr_of(sp, v)
                     y[rng.choice(np.flatnonzero(y), wrong, replace=False)] *= -1

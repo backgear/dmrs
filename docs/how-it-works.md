@@ -12,6 +12,7 @@ These pages follow the information from the printed symbol to the decoder:
 :titlesonly:
 
 DM Codes <dm-codes>
+QR Codes <qr-codes>
 Nats <nats>
 Soft Matching <soft-matching>
 Boundary Steps <steps>

@@ -18,6 +18,7 @@ Boundary Steps <steps>
 Occlusion <occlusion>
 LLR Regret <llr-regret>
 Reed-Solomon <reed-solomon>
+Bits or Bytes <bits-or-bytes>
 ```
 
 For the photo interface rather than the underlying model, start with

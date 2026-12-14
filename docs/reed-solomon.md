@@ -73,6 +73,8 @@ payload.
 The [LLR-regret search](llr-regret.md) chooses a reliable independent basis,
 re-encodes proposals, and scores them against every observed encoded bit. Border
 modules are not part of that generator matrix; they are used to place the grid.
+[Bits or Bytes](bits-or-bytes.md) has test images that separate bit decoders from
+byte decoders.
 
 ## What parity cannot recover
 

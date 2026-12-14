@@ -7,12 +7,25 @@ license = "MIT"
 
 [lib]
 name = "_native"
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["python"]
+python = ["dep:pyo3", "dep:numpy"]
+mobile = ["dep:serde", "dep:serde_json"]
+jni = ["mobile", "dep:jni"]
 
 [dependencies]
-pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"] }
-numpy = "0.30"
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"], optional = true }
+numpy = { version = "0.30", optional = true }
 rayon = "1.10"
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+jni = { version = "0.21", optional = true }
+
+[[example]]
+name = "decode_quad"
+required-features = ["mobile"]
 
 [profile.release]
 lto = "thin"

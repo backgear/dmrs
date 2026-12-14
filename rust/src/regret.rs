@@ -10,6 +10,16 @@
 use rayon::prelude::*;
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
+use std::time::Instant;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StopReason { Deadline, WorkLimit }
+
+#[derive(Clone, Copy)]
+pub struct Limits {
+    pub deadline: Instant,
+    pub max_patterns: usize,
+}
 
 pub struct Out {
     pub regrets: Vec<f64>, // raw regret of each kept codeword
@@ -18,6 +28,7 @@ pub struct Out {
     pub ties: Vec<f64>, // 2 + MAXF per codeword: cost, flips, then up to MAXF basis positions (padded with 0)
     pub examined: usize,
     pub capped: bool, // a window search filled `top_k` with entries inside the window, so it is cut short
+    pub stopped: Option<StopReason>, // separate from truncating the retained candidate list
 }
 
 /// Most flips a pattern can store. Orders up to MAXF decode.
@@ -325,6 +336,7 @@ fn finish(b: &Basis, top: Vec<Ent>, examined: usize, m: usize, capped: bool) -> 
         ties,
         examined,
         capped,
+        stopped: None,
     }
 }
 
@@ -351,6 +363,31 @@ pub fn decode(
     window: Option<f64>,
     boost: Option<&[f64]>,
 ) -> Out {
+    decode_impl(y, gb, k, m, order, top_k, par, window, boost, None)
+}
+
+/// The mobile caller validates dimensions and uses a trusted full-rank generator.
+/// Serial evaluation bounds both heap growth and deadline polling latency.
+#[cfg(feature = "mobile")]
+pub fn decode_bounded(
+    y: &[f64], gb: &[u8], k: usize, m: usize, order: usize,
+    top_k: usize, window: f64, limits: Limits,
+) -> Out {
+    decode_impl(y, gb, k, m, order, top_k, false, Some(window), None, Some(limits))
+}
+
+fn decode_impl(
+    y: &[f64],
+    gb: &[u8],
+    k: usize,
+    m: usize,
+    order: usize,
+    top_k: usize,
+    par: bool,
+    window: Option<f64>,
+    boost: Option<&[f64]>,
+    limits: Option<Limits>,
+) -> Out {
     let mut b = basis(y, gb, k, m);
     if let Some(t) = boost {
         b.set_boost(t, k / 8);
@@ -363,7 +400,32 @@ pub fn decode(
     let mut dropped = f64::INFINITY; // least adjusted regret among entries the limit pushed out
     let batch = if par { 4096 } else { 1 };
     let mut pending: Vec<Pat> = Vec::with_capacity(batch);
+    let mut stopped = None;
     'outer: loop {
+        if let Some(lim) = limits {
+            // Prefer a proved stopping bound to a budget flag when both apply.
+            if heap.peek().map_or(true, |p| outside(&b, &top, top_k, window, p.cost)) {
+                // The top-k bound can stop before the wider ambiguity window is
+                // proved empty. Mobile must conservatively flag that list cap,
+                // even if the unvisited words would all turn out to score badly.
+                if let (Some(p), Some(win), Some(best)) = (heap.peek(), window, top.first()) {
+                    if full_above(&b, &top, top_k, p.cost) && b.floor(p.cost) <= best.rank + win + 1e-9 {
+                        dropped = dropped.min(b.floor(p.cost));
+                    }
+                }
+                break;
+            }
+            if examined >= lim.max_patterns {
+                stopped = Some(StopReason::WorkLimit);
+                break;
+            }
+            // Always score the initial word. Preparation and one evaluation are
+            // bounded by the supported symbol sizes, not interruptible mid-step.
+            if examined > 0 && (examined == 1 || examined % 32 == 0) && Instant::now() >= lim.deadline {
+                stopped = Some(StopReason::Deadline);
+                break;
+            }
+        }
         pending.clear();
         while pending.len() < batch {
             let Some(p) = heap.pop() else { break };
@@ -408,7 +470,9 @@ pub fn decode(
         (Some(w), Some(best)) => dropped <= best.rank + w + 1e-9,
         _ => false,
     };
-    finish(&b, top, examined, m, capped)
+    let mut out = finish(&b, top, examined, m, capped);
+    out.stopped = stopped;
+    out
 }
 
 /// Where the target codeword (bits, original order) appears: (flips t, patterns before it in t2's order-by-order

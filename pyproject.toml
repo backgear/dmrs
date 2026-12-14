@@ -38,7 +38,7 @@ markers = ["benchmark: opt-in timing workloads (run on z0)"]
 build = "cp311-* cp312-* cp313-* cp314-*"
 skip = "*-musllinux_* *-win32"
 test-extras = ["test", "image"]
-test-command = "python -c \"import dmrs._native\" && python -m pytest {project}/tests -m 'not benchmark'"
+test-command = 'python -c "import dmrs._native" && python -m pytest {project}/tests -m "not benchmark"'
 
 [tool.cibuildwheel.linux]
 before-all = "curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal"

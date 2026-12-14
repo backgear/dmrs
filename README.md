@@ -128,6 +128,15 @@ The documentation server runs at <http://localhost:8000>. Timing workloads live 
 `benchmarks/`; run them on an idle benchmark machine, not alongside other work.
 Generated logs and local documentation backups are not tracked.
 
+## Python-free mobile decoding
+
+The optional Rust `mobile` and `jni` features decode signed evidence or a supplied
+image quad without Python. They preserve ranked payload/codeword alternatives and
+report deadlines, work limits, and candidate caps. The initial mobile scope is
+square single-region Data Matrix with ASCII-mode payloads; QR is not implemented.
+See [rust/README.md](rust/README.md) for build commands, the cooperative budget
+contract, supported limits, and replay tests. Default Python builds are unchanged.
+
 ## License
 
 [MIT](https://github.com/backgear/dmrs/blob/main/LICENSE).

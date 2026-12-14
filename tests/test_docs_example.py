@@ -15,7 +15,7 @@ SAVED_EXAMPLES = ROOT / "tests" / "fixtures" / "docs"
 def test_readme_example(monkeypatch, capsys):
     monkeypatch.chdir(ROOT)
     namespace = {}
-    page = (ROOT / "README.md").read_text()
+    page = (ROOT / "README.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```python\n(.*?)```", page, flags=re.S)
     assert blocks, "README must include a runnable example"
     for block in blocks:
@@ -30,7 +30,7 @@ def test_readme_example(monkeypatch, capsys):
 def test_main_page_example(monkeypatch):
     monkeypatch.chdir(ROOT)
     namespace = {}
-    page = (ROOT / "docs" / "index.md").read_text()
+    page = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
     for block in re.findall(r"```python\n(.*?)```", page, flags=re.S):
         exec(compile(block, "docs/index.md", "exec"), namespace)
     assert namespace["reading"].text == "9006"
@@ -40,7 +40,7 @@ def test_main_page_example(monkeypatch):
 
 def test_llr_page_numerical_example():
     namespace = {}
-    page = (SAVED_EXAMPLES / "module-llr.md").read_text()
+    page = (SAVED_EXAMPLES / "module-llr.md").read_text(encoding="utf-8")
     for block in re.findall(r"```python\n(.*?)```", page, flags=re.S):
         exec(compile(block, str(SAVED_EXAMPLES / "module-llr.md"), "exec"), namespace)
     assert namespace["cost_nats"] == 1.0
@@ -50,7 +50,7 @@ def test_llr_page_numerical_example():
 def test_soft_match_page_examples(monkeypatch):
     monkeypatch.chdir(ROOT)
     namespace = {}
-    page = (SAVED_EXAMPLES / "soft-match.md").read_text()
+    page = (SAVED_EXAMPLES / "soft-match.md").read_text(encoding="utf-8")
     for block in re.findall(r"```python\n(.*?)```", page, flags=re.S):
         exec(compile(block, str(SAVED_EXAMPLES / "soft-match.md"), "exec"), namespace)
     assert 0.061 < namespace["llr"] < 0.063
@@ -105,7 +105,7 @@ def test_zxing_does_not_find_the_opening_photo():
 
 
 def test_boost_example_page():
-    page = (SAVED_EXAMPLES / "boosts-example.md").read_text()
+    page = (SAVED_EXAMPLES / "boosts-example.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```python\n(.*?)```", page, flags=re.S)
     assert len(blocks) == 5
     namespace = {}
@@ -137,7 +137,7 @@ def test_ranking_pages_examples(monkeypatch):
     }
     for name in ("decode.md", "verify.md", "boosts.md"):
         path = (SAVED_EXAMPLES if name == "verify.md" else ROOT / "docs") / name
-        page = path.read_text()
+        page = path.read_text(encoding="utf-8")
         blocks = re.findall(r"```python\n(.*?)```", page, flags=re.S)
         assert blocks, f"expected an executable example in {name}"
         # Archived examples must not overwrite the live pages' variables.

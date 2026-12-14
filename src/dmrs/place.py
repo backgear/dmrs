@@ -237,7 +237,7 @@ def locate(image: np.ndarray, size: int, center: tuple[float, float], module_px:
         # likeliest batches first, so a deadline cuts the least likely
         batches = sorted(((dt, sc) for dt in TURN_SLACK for sc in SCALES), key=lambda b: (abs(b[0]), abs(b[1] - 1.0)))
         for i, (dt, sc) in enumerate(batches):
-            if deadline is not None and i and time.monotonic() > deadline:
+            if deadline is not None and i and time.monotonic() >= deadline:
                 break
             A = similarity(gx, gy, module_px * sc, dt)
             if left_bar:

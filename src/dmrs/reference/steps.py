@@ -33,13 +33,26 @@ def _edges(n):
 
 
 def _sample(planes, A, u, v):
-    """Bilinear samples of each plane at grid coordinates (u = column, v = row, centered)."""
-    import cv2
+    """Float32 bilinear samples with replicated borders and unfused lerps.
 
+    OpenCV remap dispatches to fused arithmetic on some CPUs. Separate NumPy
+    operations keep the reference's rounding independent of that dispatch and
+    match the native sampler, including at the cover/contrast thresholds.
+    """
     x = (A[0, 0] * u + A[0, 1] * v + A[0, 2]).astype(np.float32)
     y = (A[1, 0] * u + A[1, 1] * v + A[1, 2]).astype(np.float32)
-    flat = x.reshape(1, -1), y.reshape(1, -1)
-    out = [cv2.remap(p, *flat, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(u.shape) for p in planes]
+    fx, fy = np.floor(x), np.floor(y)
+    a, b = x - fx, y - fy
+    height, width = planes[0].shape
+    x0 = np.clip(fx, 0, width - 1).astype(np.intp)
+    x1 = np.clip(fx + 1, 0, width - 1).astype(np.intp)
+    y0 = np.clip(fy, 0, height - 1).astype(np.intp)
+    y1 = np.clip(fy + 1, 0, height - 1).astype(np.intp)
+    out = []
+    for p in planes:
+        top = p[y0, x0] + a * (p[y0, x1] - p[y0, x0])
+        bottom = p[y1, x0] + a * (p[y1, x1] - p[y1, x0])
+        out.append(top + b * (bottom - top))
     return np.stack(out, axis=-1)
 
 

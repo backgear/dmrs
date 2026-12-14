@@ -55,7 +55,7 @@ def search(sample: Callable[[float, float, float], np.ndarray], judge: Callable[
                   key=lambda p: (abs(p[2] - 1.0), np.hypot(p[0], p[1])))
     best: Found | None = None
     for i, (dx, dy, ds) in enumerate(grid):
-        if deadline is not None and i and time.monotonic() > deadline:
+        if deadline is not None and i and time.monotonic() >= deadline:
             return Found(best.result, best.score, best.at, i, True)
         at = (x + dx, y + dy, scale * ds)
         s, r = judge(sample(*at), best.score if best is not None else -np.inf)

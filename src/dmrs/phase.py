@@ -76,7 +76,7 @@ def place_by_phase(image, sample, judge, start, module_px, *, size=10, deadline=
     centers.sort(key=lambda p: np.hypot(p[0] - cx, p[1] - cy))
     best, best_at = -np.inf, None
     for x, y in centers:
-        if deadline is not None and best_at is not None and time.monotonic() > deadline:
+        if deadline is not None and best_at is not None and time.monotonic() >= deadline:
             break
         at = (x, y, m / module_px)
         score, _ = judge(sample(*at), best)

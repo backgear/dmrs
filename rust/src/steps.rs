@@ -7,8 +7,9 @@
 //!
 //! The invariant is that each step reproduces the NumPy reference's arithmetic closely enough that the set
 //! of kept boundaries is identical and the floating-point outputs agree to rounding. In particular the
-//! bilinear sample is OpenCV 5's float `remap`: a float32 lerp across x, then across y, with replicated
-//! borders, and no fused multiply-add.
+//! bilinear sample uses explicit float32 lerps across x and then y, with replicated borders and no
+//! fused multiply-add. The NumPy reference uses the same operations rather than OpenCV `remap`, whose
+//! CPU dispatch can fuse the lerps and change their rounding.
 use numpy::{
     PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray2, PyReadonlyArray3, PyUntypedArrayMethods,
 };
@@ -26,7 +27,7 @@ const MIN_STEP: f64 = 0.03;
 const ITERS: usize = 60;
 const DAMP: f64 = 0.5;
 
-/// Owned float32 planes, channel-major, sampled as OpenCV `remap(INTER_LINEAR, BORDER_REPLICATE)` does.
+/// Owned float32 planes, channel-major, sampled with unfused bilinear lerps and replicated borders.
 pub struct Planes {
     pub data: Vec<f32>,
     pub count: usize,
@@ -54,7 +55,7 @@ impl Planes {
     }
 }
 
-/// Grid (u = column, v = row, centered) to pixel, rounded to float32 as the reference passes it to OpenCV.
+/// Grid (u = column, v = row, centered) to pixel, rounded to float32 as in the reference.
 fn pixel(a: &[f64; 6], u: f64, v: f64) -> (f32, f32) {
     ((a[0] * u + a[1] * v + a[2]) as f32, (a[3] * u + a[4] * v + a[5]) as f32)
 }
